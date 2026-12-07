@@ -1,0 +1,7 @@
+{{- $cutoff := int (site.Params.statsDecadeCutoff | default 1950) -}}
+{{- $year := int . -}}
+{{- $decade := printf "%d" (mul (div $year 10) 10) -}}
+{{- if lt $year $cutoff -}}
+  {{- $decade = printf "before-%d" $cutoff -}}
+{{- end -}}
+{{- return $decade -}}

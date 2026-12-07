@@ -7,11 +7,24 @@
 {{- $countryYears := dict -}}
 {{- $previousCountries := dict -}}
 {{- $yearCounts := dict -}}
+{{- $typeCounts := dict -}}
+{{- $tagCounts := dict -}}
+{{- $decades := dict -}}
 {{- range $year, $books := $data -}}
   {{- $isYear := ne $year "Previously…" -}}
   {{- range $books -}}
     {{- if not .hidden -}}
       {{- $title := .title | replaceRE "'" "’" -}}
+      {{- range .type -}}
+        {{- $typeCounts = merge $typeCounts (dict . (add (index $typeCounts . | default 0) 1)) -}}
+      {{- end -}}
+      {{- range .tags -}}
+        {{- $tagCounts = merge $tagCounts (dict . (add (index $tagCounts . | default 0) 1)) -}}
+      {{- end -}}
+      {{- with .published -}}
+        {{- $decade := partial "decade.html" . -}}
+        {{- $decades = merge $decades (dict $decade ((index $decades $decade | default slice) | append (dict "year" . "title" $title))) -}}
+      {{- end -}}
       {{- if $isYear -}}
         {{- $yearCounts = merge $yearCounts (dict $year (add (index $yearCounts $year | default 0) 1)) -}}
       {{- end -}}
@@ -79,6 +92,41 @@
   {{- end -}}
   {{- $books := index $yearCounts $year -}}
   {{- $yearSummaries = $yearSummaries | append (dict "year" $year "books" $books "authors" (len $yearAuthors) "countries" (len (index $countryYears $year | default dict)) "leaders" $leaders "best" $best "share" (math.Round (div (mul 100.0 $best) $books))) -}}
+{{- end -}}
+{{- $types := slice -}}
+{{- range $name, $count := $typeCounts -}}
+  {{- $types = $types | append (dict "name" $name "count" $count) -}}
+{{- end -}}
+{{- $types = sort (sort $types "name" "asc") "count" "desc" -}}
+{{- $tags := slice -}}
+{{- range $name, $count := $tagCounts -}}
+  {{- $tags = $tags | append (dict "name" $name "count" $count) -}}
+{{- end -}}
+{{- $tags = first (site.Params.statsTopTags | default 20) (sort (sort $tags "name" "asc") "count" "desc") -}}
+{{- $cutoff := int (site.Params.statsDecadeCutoff | default 1950) -}}
+{{- $earlyKey := printf "before-%d" $cutoff -}}
+{{- $decadeColumns := slice -}}
+{{- with index $decades $earlyKey -}}
+  {{- $decadeColumns = $decadeColumns | append (dict "key" $earlyKey "label" "Earlier" "tip" (printf "Before %d" $cutoff) "books" .) -}}
+{{- end -}}
+{{- $minDecade := 0 -}}
+{{- $maxDecade := 0 -}}
+{{- range $key, $_ := $decades -}}
+  {{- if ne $key $earlyKey -}}
+    {{- $d := int $key -}}
+    {{- if or (not $minDecade) (lt $d $minDecade) }}{{ $minDecade = $d }}{{ end -}}
+    {{- if gt $d $maxDecade }}{{ $maxDecade = $d }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $maxDecade -}}
+  {{- range seq $minDecade 10 $maxDecade -}}
+    {{- $key := printf "%d" . -}}
+    {{- $decadeColumns = $decadeColumns | append (dict "key" $key "label" (printf "%ds" .) "tip" (printf "%ds" .) "books" (index $decades $key | default slice)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $maxDecadeCount := 1 -}}
+{{- range $decadeColumns -}}
+  {{- $maxDecadeCount = math.Max $maxDecadeCount (len .books) -}}
 {{- end -}}
 {{- $maxYear := 1 -}}
 {{- range $yearCounts -}}
@@ -308,6 +356,43 @@
       {{- $detail = slice (printf "Most read: %s (%d)" (delimit (first 3 $leaders) ", ") $best) }}
     {{- end }}
     <li><button type="button" class="stat-column" data-year-id="{{ $year | lower | replaceRE `…` `` | replaceRE `\s` `-` }}" aria-pressed="false" aria-label="{{ $year }}: {{ $n }} book{{ if ne $n 1 }}s{{ end }}" data-tip-value="{{ $n }} book{{ if ne $n 1 }}s{{ end }}" data-tip-label="{{ $year }}" data-tip-detail="{{ $detail | jsonify }}"><span class="stat-column-track"><span class="stat-value">{{ $n }}</span><span class="stat-fill" style="--pct: {{ div (float $n) $maxYear }}"></span></span><span class="stat-label">{{ $year }}</span></button></li>
+  {{- end }}
+  </ol>
+</section>
+{{- end }}
+{{- with $types }}
+<section class="stats-section" aria-labelledby="stats-types-title">
+  <h3 id="stats-types-title">Book types</h3>
+  <ol class="stat-bars">
+  {{- $max := (index . 0).count }}
+  {{- range . }}
+    <li><button type="button" class="stat-bar" aria-pressed="false" data-tag-kind="type" data-tag="{{ .name }}" aria-label="{{ .name }}: {{ .count }} book{{ if ne .count 1 }}s{{ end }}" data-tip-value="{{ .count }} book{{ if ne .count 1 }}s{{ end }}" data-tip-label="{{ .name }}"><span class="stat-label">{{ .name }}</span><span class="stat-track"><span class="stat-fill" style="--pct: {{ div (float .count) $max }}"></span><span class="stat-value">{{ .count }}</span></span></button></li>
+  {{- end }}
+  </ol>
+</section>
+{{- end }}
+{{- with $tags }}
+<section class="stats-section" aria-labelledby="stats-tags-title">
+  <h3 id="stats-tags-title">Top tags</h3>
+  <ol class="stat-bars">
+  {{- $max := (index . 0).count }}
+  {{- range . }}
+    <li><button type="button" class="stat-bar" aria-pressed="false" data-tag-kind="tags" data-tag="{{ .name }}" aria-label="{{ .name }}: {{ .count }} book{{ if ne .count 1 }}s{{ end }}" data-tip-value="{{ .count }} book{{ if ne .count 1 }}s{{ end }}" data-tip-label="{{ .name }}"><span class="stat-label">{{ .name }}</span><span class="stat-track"><span class="stat-fill" style="--pct: {{ div (float .count) $max }}"></span><span class="stat-value">{{ .count }}</span></span></button></li>
+  {{- end }}
+  </ol>
+</section>
+{{- end }}
+{{- with $decadeColumns }}
+<section class="stats-section" aria-labelledby="stats-decades-title">
+  <h3 id="stats-decades-title">Books by publication decade</h3>
+  <ol class="stat-columns">
+  {{- range . }}
+    {{- $n := len .books }}
+    {{- $detail := slice }}
+    {{- range first 3 (sort .books "year" "asc") }}
+      {{- $detail = $detail | append (printf "%s (%d)" .title (int .year)) }}
+    {{- end }}
+    <li><button type="button" class="stat-column" aria-pressed="false" data-tag-kind="decade" data-tag="{{ .key }}" aria-label="{{ .tip }}: {{ $n }} book{{ if ne $n 1 }}s{{ end }}" data-tip-value="{{ $n }} book{{ if ne $n 1 }}s{{ end }}" data-tip-label="{{ .tip }}" data-tip-detail="{{ $detail | jsonify }}"><span class="stat-column-track"><span class="stat-value">{{ with $n }}{{ . }}{{ end }}</span><span class="stat-fill" style="--pct: {{ div (float $n) $maxDecadeCount }}"></span></span><span class="stat-label">{{ .label }}</span></button></li>
   {{- end }}
   </ol>
 </section>

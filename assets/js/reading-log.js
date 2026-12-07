@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var activeAuthorName = null;
   var activeCountry = null;
   var activeYear = null;
+  var activeTag = null;
   var mapIframe = document.querySelector('#map-panel iframe');
   var statsScope = document.getElementById('stats-scope');
 
@@ -70,11 +71,24 @@ document.addEventListener('DOMContentLoaded', function() {
     return statsScope && statsScope.value !== 'all' ? document.getElementById(statsScope.value) : null;
   }
 
+  function isActiveTag(kind, value) {
+    return Boolean(activeTag) && activeTag.kind === kind && activeTag.value === value;
+  }
+
+  function tagLabel(tag) {
+    if (tag.kind === 'decade') {
+      var before = /^before-(\d+)$/.exec(tag.value);
+      return 'Published: ' + (before ? 'before ' + before[1] : tag.value + 's');
+    }
+    return (tag.kind === 'type' ? 'Type: ' : 'Tag: ') + tag.value;
+  }
+
   function updateFilterState() {
     var parts = [];
     if (activeAuthor) parts.push('Author: ' + activeAuthorName.replace(/'/g, '\u2019'));
     if (activeCountry) parts.push('Country: ' + activeCountry);
     if (activeYear) parts.push('Year: ' + activeYear.querySelector('.year-toggle').textContent);
+    if (activeTag) parts.push(tagLabel(activeTag));
     var filtered = parts.length > 0;
     if (filtered) {
       var count = document.querySelectorAll('.book-list > ul:not(.filtered-out) > li:not(.filtered-out)').length;
@@ -88,6 +102,9 @@ document.addEventListener('DOMContentLoaded', function() {
       var year = el.getAttribute('data-author-year');
       var selected = activeAuthor === el.getAttribute('data-author') && (!year || (activeYear && activeYear.id === year));
       el.setAttribute('aria-pressed', String(Boolean(selected)));
+    });
+    document.querySelectorAll('#panel-stats [data-tag-kind]').forEach(function(el) {
+      el.setAttribute('aria-pressed', String(isActiveTag(el.getAttribute('data-tag-kind'), el.getAttribute('data-tag'))));
     });
     document.querySelectorAll('#panel-stats [data-country]').forEach(function(el) {
       var year = el.getAttribute('data-country-year');
@@ -107,6 +124,12 @@ document.addEventListener('DOMContentLoaded', function() {
     activeAuthorName = null;
     activeCountry = null;
     activeYear = null;
+    activeTag = null;
+    document.querySelector('.book-list').classList.remove('meta-filter');
+    document.querySelectorAll('.tag.highlighted').forEach(function(t) {
+      t.classList.remove('highlighted');
+      t.setAttribute('aria-pressed', 'false');
+    });
     document.querySelectorAll('.author.highlighted').forEach(function(a) {
       a.classList.remove('highlighted');
       a.setAttribute('aria-pressed', 'false');
@@ -177,6 +200,10 @@ document.addEventListener('DOMContentLoaded', function() {
         li.classList.add('filtered-out');
       }
     });
+    hideEmptyYears();
+  }
+
+  function hideEmptyYears() {
     document.querySelectorAll('.book-list h2').forEach(function(h2) {
       var ul = h2.nextElementSibling;
       if (ul && ul.tagName === 'UL') {
@@ -191,6 +218,36 @@ document.addEventListener('DOMContentLoaded', function() {
     return Array.prototype.filter.call(root.querySelectorAll('.author'), function(el) {
       return authorKeys.indexOf(el.getAttribute('data-author')) !== -1;
     });
+  }
+
+  function filterByTag(kind, value) {
+    resetFilter();
+    activeTag = { kind: kind, value: value };
+    document.querySelector('.book-list').classList.add('meta-filter');
+
+    var selector = '[data-' + kind + '~="' + value + '"]';
+    document.querySelectorAll('.book-list > ul > li').forEach(function(li) {
+      if (!li.matches(selector)) {
+        li.classList.add('filtered-out');
+      }
+    });
+    hideEmptyYears();
+
+    document.querySelectorAll('.tag[data-tag-kind="' + kind + '"][data-tag="' + value + '"]').forEach(function(t) {
+      t.classList.add('highlighted');
+      t.setAttribute('aria-pressed', 'true');
+    });
+    setStatsScope('all');
+    updateFilterState();
+
+    var authors = [];
+    document.querySelectorAll('.book-list > ul > li:not(.filtered-out) .author').forEach(function(el) {
+      mapAuthorNames(el.getAttribute('data-name')).forEach(function(name) {
+        if (authors.indexOf(name) === -1) authors.push(name);
+      });
+    });
+
+    sendToMap({ type: 'filterAuthors', authors: authors });
   }
 
   function decorateAuthors(matches, authorName) {
@@ -292,8 +349,30 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 
+  document.querySelectorAll('.book-list li > .book-title').forEach(function(title) {
+    var li = title.parentElement;
+    if (!li.querySelector('.book-meta')) return;
+    title.addEventListener('click', function(e) {
+      e.stopPropagation();
+      li.classList.toggle('meta-open');
+    });
+  });
+
+  document.querySelectorAll('[data-tag-kind][data-tag]').forEach(function(el) {
+    el.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var kind = this.getAttribute('data-tag-kind');
+      var value = this.getAttribute('data-tag');
+      if (isActiveTag(kind, value)) {
+        clearFilter();
+      } else {
+        filterByTag(kind, value);
+      }
+    });
+  });
+
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && (activeAuthor || activeCountry || activeYear)) {
+    if (e.key === 'Escape' && (activeAuthor || activeCountry || activeYear || activeTag)) {
       clearFilter();
     }
   });

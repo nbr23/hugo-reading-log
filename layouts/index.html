@@ -66,7 +66,7 @@
       {{- else if le $rating -5 -}}
         {{- $ratingClass = " rating-low" -}}
       {{- end -}}
-<li{{ with $rating }} data-rating="{{ . }}"{{ end }}><span class="book-title{{ $ratingClass }}">{{ .title | replaceRE "'" "\u2019" }}</span>
+<li{{ with $rating }} data-rating="{{ . }}"{{ end }}{{ with .type }} data-type="{{ delimit . " " }}"{{ end }}{{ with .tags }} data-tags="{{ delimit . " " }}"{{ end }}{{ with .published }} data-decade="{{ partial "decade.html" . }}"{{ end }}><span class="book-title{{ $ratingClass }}">{{ .title | replaceRE "'" "\u2019" }}</span>
       {{- $bookAuthors := dict -}}
       {{- range .authors -}}
         {{- $name := index $authorData.names (lower .) -}}
@@ -77,6 +77,7 @@
           {{- $bookAuthors = merge $bookAuthors (dict $key true) -}}
         {{- end -}}
       {{- end -}}
+{{- if or .published .type .tags }}{{ $first := true }} <span class="book-meta">{{ with .published }}<span class="book-year">{{ . }}</span>{{ $first = false }}{{ end }}{{ range .type }}{{ if not $first }}<span class="book-meta-sep" aria-hidden="true">·</span>{{ end }}{{ $first = false }}<button type="button" class="tag tag-type" data-tag-kind="type" data-tag="{{ . }}" aria-pressed="false">{{ . }}</button>{{ end }}{{ range .tags }}{{ if not $first }}<span class="book-meta-sep" aria-hidden="true">·</span>{{ end }}{{ $first = false }}<button type="button" class="tag" data-tag-kind="tags" data-tag="{{ . }}" aria-pressed="false">{{ . }}</button>{{ end }}</span>{{- end -}}
 </li>
     {{- end -}}
   {{- end }}

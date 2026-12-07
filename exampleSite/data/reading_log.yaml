@@ -1,6 +1,9 @@
 "2026":
   - title: Les Misérables
     authors: [Victor Hugo]
+    published: 1862
+    type: [fiction]
+    tags: [classic, historical]
     rating: 5
   - title: Fahrenheit 451
     authors: [Ray Bradbury]
@@ -9,8 +12,14 @@
 "2025":
   - title: L'Étranger
     authors: [Albert Camus]
+    published: 1942
+    type: [fiction]
+    tags: [classic, philosophy]
   - title: Madame Bovary
     authors: [Gustave Flaubert]
+    published: 1856
+    type: [fiction]
+    tags: [classic, literary]
     rating: -5
   - title: Le Comte de Monte-Cristo
     authors: [Alexandre Dumas]
