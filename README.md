@@ -139,6 +139,21 @@ li[data-tags~="sci-fi"] .book-title { font-style: italic; }
 The Stats tab adds book types, top tags and books by publication decade; their bars and columns
 filter the list the same way.
 
+### Shareable links
+
+The active filter and panel tab are mirrored into the URL fragment as query-style parameters, so
+any view can be bookmarked or shared, e.g. `#view=stats&year=2024&author=Max+Barry`.
+
+| Parameter | Value |
+|-----------|-------|
+| `view` | `map` or `stats`; also opens the panel on narrow screens |
+| `year` | a year heading id (`2024`, `previously`); also sets the Stats scope |
+| `author` | an author name or alias; combines with `year` |
+| `country` | a country name; combines with `year` |
+| `type`, `tags`, `decade` | a type, tag or `data-decade` value |
+
+A bare year fragment such as `#2024` filters to that year.
+
 ### `data/authors_cache.json` (generated)
 
 Created and updated automatically by [around-the-word](https://github.com/nbr23/around-the-word) when generating the map. Maps author names to a list of country names, used for country flag display:

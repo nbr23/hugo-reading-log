@@ -42,6 +42,9 @@ document.addEventListener('DOMContentLoaded', function() {
   var activeYear = null;
   var activeTag = null;
   var mapIframe = document.querySelector('#map-panel iframe');
+  var lastMapMsg = null;
+  var viewInHash = false;
+  var tagKinds = ['type', 'tags', 'decade'];
   var statsScope = document.getElementById('stats-scope');
 
   function canonicalAuthor(name) {
@@ -111,9 +114,11 @@ document.addEventListener('DOMContentLoaded', function() {
       var selected = activeCountry === el.getAttribute('data-country') && (!year || (activeYear && activeYear.id === year));
       el.setAttribute('aria-pressed', String(Boolean(selected)));
     });
+    syncHash();
   }
 
   function sendToMap(msg) {
+    lastMapMsg = msg;
     if (mapIframe && mapIframe.contentWindow) {
       mapIframe.contentWindow.postMessage(msg, '*');
     }
@@ -451,7 +456,9 @@ document.addEventListener('DOMContentLoaded', function() {
       }
       var mapTab = document.getElementById('tab-map');
       if (mapTab && this.hasAttribute('data-show-map')) {
+        viewInHash = true;
         selectTab(mapTab);
+        syncHash();
         mapTab.focus();
       }
     });
@@ -565,13 +572,17 @@ document.addEventListener('DOMContentLoaded', function() {
   tabs.forEach(function(tab, i) {
     tab.addEventListener('click', function(e) {
       e.stopPropagation();
+      viewInHash = true;
       selectTab(tab);
+      syncHash();
     });
     tab.addEventListener('keydown', function(e) {
       var step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
       if (!step) return;
       var next = tabs[(i + step + tabs.length) % tabs.length];
+      viewInHash = true;
       selectTab(next);
+      syncHash();
       next.focus();
     });
   });
@@ -583,15 +594,85 @@ document.addEventListener('DOMContentLoaded', function() {
   if (mapToggleBtn) {
     mapToggleBtn.addEventListener('click', function() {
       mapPanel.classList.add('visible');
+      viewInHash = true;
+      syncHash();
     });
   }
 
   if (mapCloseBtn) {
     mapCloseBtn.addEventListener('click', function() {
       mapPanel.classList.remove('visible');
+      viewInHash = false;
+      syncHash();
     });
   }
 
-  setStatsScope('all');
-  updateFilterState();
+  function currentView() {
+    var panel = document.querySelector('.panel-view:not([hidden])');
+    return panel ? panel.id.replace(/^panel-/, '') : null;
+  }
+
+  function syncHash() {
+    var params = new URLSearchParams();
+    var view = viewInHash && currentView();
+    if (view) params.set('view', view);
+    if (activeYear) params.set('year', activeYear.id);
+    if (activeAuthorName) params.set('author', activeAuthorName);
+    if (activeCountry) params.set('country', activeCountry);
+    if (activeTag) params.set(activeTag.kind, activeTag.value);
+    var hash = params.toString();
+    history.replaceState(null, '', hash ? '#' + hash : location.pathname + location.search);
+  }
+
+  function showView(view) {
+    var tab = view && document.getElementById('tab-' + view);
+    if (tabs.indexOf(tab) !== -1) {
+      selectTab(tab);
+    } else if (tabs.length) {
+      selectTab(tabs[0]);
+    }
+    viewInHash = Boolean(view && document.getElementById('panel-' + view));
+    if (mapPanel) mapPanel.classList.toggle('visible', viewInHash);
+  }
+
+  function yearHeading(id) {
+    var h2 = id && document.getElementById(id);
+    return h2 && h2.matches('.book-list h2') ? h2 : null;
+  }
+
+  function tagExists(kind, value) {
+    return Array.prototype.some.call(document.querySelectorAll('[data-tag-kind="' + kind + '"]'), function(el) {
+      return el.getAttribute('data-tag') === value;
+    });
+  }
+
+  function applyHash() {
+    var raw = location.hash.slice(1);
+    var params = new URLSearchParams(raw && raw.indexOf('=') === -1 ? 'year=' + raw : raw);
+    showView(params.get('view'));
+    var year = yearHeading(params.get('year'));
+    var tagKind = tagKinds.filter(function(kind) {
+      return params.has(kind) && tagExists(kind, params.get(kind));
+    })[0];
+    if (tagKind) {
+      filterByTag(tagKind, params.get(tagKind));
+    } else if (params.get('author')) {
+      filterByAuthor(params.get('author'), false, year);
+    } else if (params.get('country')) {
+      filterByCountry(params.get('country'), false, year);
+    } else if (year) {
+      filterByYear(year);
+    } else {
+      clearFilter();
+    }
+  }
+
+  if (mapIframe) {
+    mapIframe.addEventListener('load', function() {
+      if (lastMapMsg) sendToMap(lastMapMsg);
+    }, { once: true });
+  }
+
+  window.addEventListener('hashchange', applyHash);
+  applyHash();
 });
