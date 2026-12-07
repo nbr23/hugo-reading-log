@@ -259,7 +259,7 @@
   <p class="stat-note">Each author counts once per year. New means their first appearance in this log; authors in “Previously…” count as returning.</p>
   <div class="stat-legend"><span><i class="stat-new" aria-hidden="true"></i>New</span><span><i class="stat-returning" aria-hidden="true"></i>Returning</span></div>
   <ol class="stat-bars">
-  {{- range $years }}
+  {{- range sort $years "value" "desc" }}
     {{- $counts := index $discoveries . }}
     {{- $total := add $counts.new $counts.returning }}
     <li><button type="button" class="stat-bar stat-discovery" data-year-id="{{ . }}" aria-pressed="false" aria-label="{{ . }}: {{ $counts.new }} new, {{ $counts.returning }} returning authors" data-tip-value="{{ $total }} author{{ if ne $total 1 }}s{{ end }}" data-tip-label="{{ . }}" data-tip-detail="{{ slice (printf "%d new" $counts.new) (printf "%d returning" $counts.returning) | jsonify }}"><span class="stat-label">{{ . }}</span><span class="stat-track"><span class="stat-stack" style="--pct: {{ div (float $total) $maxAuthors }}"><span class="stat-new" style="flex: {{ $counts.new }}"></span><span class="stat-returning" style="flex: {{ $counts.returning }}"></span></span><span class="stat-value">{{ $total }}</span></span></button></li>
@@ -294,7 +294,7 @@
   <p class="stat-note">Each country counts once per year. New means first recorded in this log; countries in “Previously…” are already known. Authors without country data are excluded.</p>
   <div class="stat-legend"><span><i class="stat-new" aria-hidden="true"></i>New</span><span><i class="stat-returning" aria-hidden="true"></i>Already recorded</span></div>
   <ol class="stat-bars stat-country-years">
-  {{- range $countryHistory }}
+  {{- range sort $countryHistory "year" "desc" }}
     {{- $year := .year }}
     <li>
       <button type="button" class="stat-bar" data-year-id="{{ $year }}" aria-pressed="false" aria-label="{{ $year }}: {{ .count }} countries, {{ len .new }} new, {{ .returning }} already recorded" data-tip-value="{{ .count }} countr{{ if eq .count 1 }}y{{ else }}ies{{ end }}" data-tip-label="{{ $year }}" data-tip-detail="{{ slice (printf "%d new" (len .new)) (printf "%d already recorded" .returning) | jsonify }}"><span class="stat-label">{{ $year }}</span><span class="stat-track"><span class="stat-stack" style="--pct: {{ div (float .count) $maxCountryYear }}"><span class="stat-new" style="flex: {{ len .new }}"></span><span class="stat-returning" style="flex: {{ .returning }}"></span></span><span class="stat-value">{{ .count }}</span></span></button>
