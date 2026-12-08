@@ -1,0 +1,21 @@
+{{- $cover := "" -}}
+{{- if findRE `^https?://` . -}}
+  {{- with try (resources.GetRemote .) -}}
+    {{- with .Err -}}
+      {{- warnf "wrapped: skipping cover %s: %s" $ . -}}
+    {{- else with .Value -}}
+      {{- $cover = . -}}
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- with resources.Get . -}}
+    {{- $cover = . -}}
+  {{- else -}}
+    {{- warnf "wrapped: cover %s not found in assets" $ -}}
+  {{- end -}}
+{{- end -}}
+{{- if and $cover (or (ne $cover.MediaType.MainType "image") (lt $cover.Width 20)) -}}
+  {{- warnf "wrapped: skipping cover %s: not a usable image" $ -}}
+  {{- $cover = "" -}}
+{{- end -}}
+{{- return $cover -}}

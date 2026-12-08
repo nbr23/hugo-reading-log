@@ -1,0 +1,1 @@
+{{- return (resources.Get "wrapped/seed.png").Filter (slice (images.Padding 0 1 0 0 .) (images.Process "crop 1x1 TopRight png")) -}}

@@ -2,6 +2,8 @@
   - title: Les Misérables
     authors: [Victor Hugo]
     published: 1862
+    pages: 1463
+    cover: https://covers.openlibrary.org/b/id/12721865-L.jpg
     type: [fiction]
     tags: [classic, historical]
     rating: 5
@@ -13,13 +15,19 @@
   - title: L'Étranger
     authors: [Albert Camus]
     published: 1942
+    pages: 143
+    cover: https://covers.openlibrary.org/b/id/13151269-L.jpg
     type: [fiction]
     tags: [classic, philosophy]
   - title: Madame Bovary
     authors: [Gustave Flaubert]
     published: 1856
+    pages: 351
+    cover: https://covers.openlibrary.org/b/id/12993424-L.jpg
     type: [fiction]
     tags: [classic, literary]
     rating: -5
   - title: Le Comte de Monte-Cristo
     authors: [Alexandre Dumas]
+    pages: 1276
+    cover: https://covers.openlibrary.org/b/id/14566393-L.jpg

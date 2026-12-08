@@ -1,0 +1,29 @@
+{{- $n := len .books -}}
+{{- $gap := 6 -}}
+{{- $fit := dict "w" 0.0 "cols" 1 -}}
+{{- range seq 4 -}}
+  {{- $rows := . -}}
+  {{- $cols := int (math.Ceil (div (float $n) $rows)) -}}
+  {{- $byWidth := div (float (sub $.w (mul $gap (sub $cols 1)))) $cols -}}
+  {{- $byHeight := div (div (float (sub $.h (mul $gap (sub $rows 1)))) $rows) 1.5 -}}
+  {{- $size := math.Min $byWidth $byHeight -}}
+  {{- if gt $size $fit.w }}{{ $fit = dict "w" $size "cols" $cols }}{{ end -}}
+{{- end -}}
+{{- $tw := int (math.Floor $fit.w) -}}
+{{- $th := int (math.Floor (mul $fit.w 1.5)) -}}
+{{- $stepX := add $tw $gap -}}
+{{- if gt $fit.cols 1 -}}
+  {{- $stepX = add $tw (int (math.Min 16 (div (float (sub $.w (mul $fit.cols $tw))) (sub $fit.cols 1)))) -}}
+{{- end -}}
+{{- $empty := partial "wrapped-rect.html" (dict "color" .empty "w" $tw "h" $th) -}}
+{{- $filters := slice -}}
+{{- range $i, $book := .books -}}
+  {{- $x := add $.x (mul (mod $i $fit.cols) $stepX) -}}
+  {{- $y := add $.y (mul (div $i $fit.cols) (add $th $gap)) -}}
+  {{- $tile := $empty -}}
+  {{- with and $book.cover (partialCached "wrapped-cover.html" $book.cover $book.cover) -}}
+    {{- $tile = .Fill (printf "%dx%d Center q85" $tw $th) -}}
+  {{- end -}}
+  {{- $filters = $filters | append (images.Overlay $tile $x $y) -}}
+{{- end -}}
+{{- return $filters -}}

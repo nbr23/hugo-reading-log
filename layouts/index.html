@@ -34,6 +34,12 @@
         </div>
       </div>
 {{- end }}
+{{- with site.GetPage "/wrapped" }}
+  {{- with sort .Pages "Params.year" "desc" }}
+    {{- $latest := index . 0 }}
+      <p class="wrapped-link"><a href="{{ $latest.RelPermalink }}">{{ $latest.Params.year }} Wrapped</a>{{ if gt (len .) 1 }} · <a href="{{ $latest.CurrentSection.RelPermalink }}">all years</a>{{ end }}</p>
+  {{- end }}
+{{- end }}
     </header>
     <div class="filter-status" data-filter-status hidden>
       <span data-filter-summary role="status"></span>

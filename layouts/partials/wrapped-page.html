@@ -1,0 +1,57 @@
+{{- $year := .Params.year -}}
+{{- $summary := index (partialCached "wrapped-data.html" .) $year -}}
+{{- $tones := hugo.Data.wrapped_tones -}}
+{{- $cards := where $tones "card" true -}}
+{{- $card := index $cards (mod (int $year) (len $cards)) -}}
+{{- $start := 0 -}}
+{{- range $i, $t := $tones }}{{ if eq $t.name $card.name }}{{ $start = $i }}{{ end }}{{ end -}}
+{{- $sequence := slice -}}
+{{- range seq (sub (len $tones) 1) }}{{ $sequence = $sequence | append (index $tones (mod (add $start .) (len $tones))) }}{{ end -}}
+
+{{- $persona := partial "wrapped-persona.html" $summary -}}
+{{- $first := printf "%s." $persona.title -}}
+{{- if and $summary.tags (not (strings.HasSuffix $persona.title "Specialist")) -}}
+  {{- $first = printf "%s Mostly %s." $first (index $summary.tags 0).name -}}
+{{- end -}}
+{{- $lines := slice $first -}}
+{{- if and (gt $summary.best 1) (eq (len $summary.leaders) 1) (ne $persona.title "The Loyalist") -}}
+  {{- $lines = $lines | append (printf "Most read: %s." ((index $summary.leaders 0).display | truncate 30 "…")) -}}
+{{- else if $summary.newCountries -}}
+  {{- $lines = $lines | append (printf "New on the shelf: %s." ((index $summary.newCountries 0).name | truncate 24 "…")) -}}
+{{- end -}}
+
+{{- $owner := "My" -}}
+{{- with site.Params.wrappedOwner }}{{ $owner = printf "%s’s" . }}{{ end -}}
+{{- $title := printf "%s %s in books" $owner $year -}}
+{{- $base := strings.TrimPrefix site.Home.RelPermalink .RelPermalink -}}
+{{- $display := .Permalink | replaceRE `^https?://` "" | strings.TrimSuffix "/" -}}
+{{- $images := partial "wrapped-images.html" (dict
+  "summary" $summary
+  "tone" $card
+  "base" $base
+  "name" (site.Params.wrappedOwner | default "")
+  "host" (urls.Parse site.BaseURL).Host
+  "url" $display
+  "title" $title
+  "lines" $lines
+) -}}
+
+{{- $parts := slice (printf "%s book%s" (lang.FormatNumber 0 $summary.count) (cond (eq $summary.count 1) "" "s")) -}}
+{{- if $summary.pagesKnown }}{{ $parts = $parts | append (printf "%s pages" (lang.FormatNumber 0 $summary.pages)) }}{{ end -}}
+{{- $parts = $parts | append (printf "%d author%s" $summary.authorCount (cond (eq $summary.authorCount 1) "" "s")) -}}
+{{- $parts = $parts | append (printf "%d countr%s" $summary.countryCount (cond (eq $summary.countryCount 1) "y" "ies")) -}}
+{{- with $summary.newAuthors }}{{ $parts = $parts | append (printf "%d new author%s" (len .) (cond (eq (len .) 1) "" "s")) }}{{ end -}}
+{{- $description := printf "%s%s. %s" (delimit $parts ", ") (cond $summary.current " so far" "") $persona.title -}}
+{{- return dict
+  "year" $year
+  "summary" $summary
+  "card" $card
+  "tones" $sequence
+  "persona" $persona
+  "images" $images
+  "owner" $owner
+  "title" $title
+  "lead" (printf "%s%s." (delimit $parts ", ") (cond $summary.current " so far" ""))
+  "description" (printf "%s." $description)
+  "share" (printf "%s: %s." $title $description)
+-}}

@@ -1,0 +1,27 @@
+{{- $url := .url -}}
+{{- $text := .text -}}
+{{- $both := printf "%s %s" $text $url -}}
+{{- $links := slice
+  (dict "name" "Bluesky" "href" (printf "https://bsky.app/intent/compose?%s" (querify "text" $both)))
+  (dict "name" "X" "href" (printf "https://x.com/intent/post?%s" (querify "text" $text "url" $url)))
+  (dict "name" "Threads" "href" (printf "https://www.threads.com/intent/post?%s" (querify "text" $both)))
+  (dict "name" "LinkedIn" "href" (printf "https://www.linkedin.com/sharing/share-offsite/?%s" (querify "url" $url)))
+  (dict "name" "Facebook" "href" (printf "https://www.facebook.com/sharer/sharer.php?%s" (querify "u" $url)))
+  (dict "name" "WhatsApp" "href" (printf "https://wa.me/?%s" (querify "text" $both)))
+  (dict "name" "Telegram" "href" (printf "https://t.me/share/url?%s" (querify "url" $url "text" $text)))
+-}}
+<div class="share" data-share-url="{{ $url }}" data-share-text="{{ $text }}" data-share-title="{{ .title }}"{{ with .image }} data-share-image="{{ .RelPermalink }}"{{ end }}>
+  <div class="share-primary">
+    <button type="button" class="share-btn share-btn-primary" data-share-native hidden>Share</button>
+    {{- with .image }}
+    <a class="share-btn share-btn-primary" href="{{ .RelPermalink }}" download="{{ $.filename }}">Download image</a>
+    {{- end }}
+    <button type="button" class="share-btn" data-share-copy data-done="Link copied">Copy link</button>
+  </div>
+  <ul class="share-networks" aria-label="Share on">
+    {{- range $links }}
+    <li><a class="share-network" href="{{ replace .href "+" "%20" }}" target="_blank" rel="noopener noreferrer">{{ .name }}</a></li>
+    {{- end }}
+    <li><button type="button" class="share-network" data-share-mastodon>Mastodon</button></li>
+  </ul>
+</div>

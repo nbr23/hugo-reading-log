@@ -1,0 +1,11 @@
+{{- $indicators := dict -}}
+{{- range $i, $letter := split "ABCDEFGHIJKLMNOPQRSTUVWXYZ" "" -}}
+  {{- $indicators = merge $indicators (dict $letter (printf "%c" (add 127462 $i))) -}}
+{{- end -}}
+{{- $flags := dict -}}
+{{- range $code, $country := hugo.Data.iso3166 -}}
+  {{- $flag := "" -}}
+  {{- range split (upper $code) "" }}{{ $flag = printf "%s%s" $flag (index $indicators .) }}{{ end -}}
+  {{- $flags = merge $flags (dict $country $flag) -}}
+{{- end -}}
+{{- return $flags -}}

@@ -97,6 +97,8 @@ Top-level keys are years (or any string like `"Previously..."`). Each year maps 
 | `published` | int | no | Year of first publication |
 | `type` | string[] | no | Any of `fiction`, `non-fiction`, `technical`, `graphic-novel` |
 | `tags` | string[] | no | Lowercase-kebab genre or topic tags, e.g. `sci-fi`, `history` |
+| `pages` | int | no | Page count, an estimate for the original edition; used by the wrapped pages |
+| `cover` | string | no | Cover image: an `http(s)` URL, or a path under your site's `assets/`; used by the wrapped pages |
 
 Years are sorted descending. A key named `"Previously…"` is always placed last.
 
@@ -154,6 +156,54 @@ any view can be bookmarked or shared, e.g. `#view=stats&year=2024&author=Max+Bar
 
 A bare year fragment such as `#2024` filters to that year.
 
+### Wrapped pages
+
+Every year key with at least one visible book gets a shareable recap page at `/wrapped/<year>/`,
+plus an index of all years at `/wrapped/`. Each page is a scroll-through of full-screen slides:
+books and pages, top and new authors, countries (new ones highlighted, with all-time
+coverage), genres, publication years, a comparison with the previous year, a reading persona,
+the whole shelf of covers, and a share section. Arrow keys, Page Up/Down and Space step
+between slides. Stats link back into the log with the shareable-link filters below. "New"
+follows the Stats tab: authors and countries from "Previously…" count as already known. When a
+number is incomplete (the current year, books without `pages`, authors without a known
+country) the page says so.
+
+The persona is the year's most distinctive trait, each measured against a threshold: one
+author's share of the books (Loyalist), first-time authors (Explorer), countries
+(Globetrotter), median publication age (Time Traveller), books published that year (Early
+Adopter), the top tag (Specialist), average length (Marathoner) or pace (Bookworm), falling
+back to The Eclectic.
+
+Hugo also renders two images per year at build time, published next to the page:
+
+| File | Size | Used for |
+|------|------|----------|
+| `og.jpg` | 1200x630 | `og:image` / `twitter:image` link previews |
+| `story.png` | 1080x1350 | Download and native share, 4:5 for feed posts |
+
+The share section offers the device share sheet (sharing `story.png` where the browser can
+share files), a download button, copy link, and links to Bluesky, X, Threads, LinkedIn,
+Facebook, WhatsApp, Telegram and Mastodon (which asks for your server once and remembers it).
+
+Covers come from each book's `cover`. Remote covers are fetched with `resources.GetRemote` and
+republished under `/wrapped/covers/`, so nothing is hotlinked; a cover that fails to download
+is skipped with a warning. Hugo refetches remote resources on every clean build unless their
+cache persists, for example:
+
+```toml
+[caches.getresource]
+  dir = ":resourceDir/_gen/getresource"
+  maxAge = -1
+```
+
+Colors come from the flat tones in the theme's `data/wrapped_tones.yaml`; copy that file to
+your site's `data/` to override it. Each tone has a background `bg`, a display color `fg` for
+large text and a body-text color `sub`. Tones with `card: true` are candidates for a year's
+share-image color, picked by year; the remaining tones color the slides in order.
+
+The URL follows the `wrapped` section, so it can be changed with Hugo's
+`[permalinks.page] wrapped = "..."`. Set `wrappedEnabled = false` to skip the pages entirely.
+
 ### `data/authors_cache.json` (generated)
 
 Created and updated automatically by [around-the-word](https://github.com/nbr23/around-the-word) when generating the map. Maps author names to a list of country names, used for country flag display:
@@ -192,6 +242,10 @@ Any self-contained HTML map can be used — set `mapURL` to its path under `stat
   statsDecadeCutoff = 1950       # older books share one "Earlier" decade column (default: 1950)
   totalCountries = 195           # denominator for the countries-read counter (default: 195)
   darkModeEnabled = true         # follow the system color scheme (default: true; false forces light)
+  wrappedEnabled = true          # build the yearly /wrapped/ pages (default: true)
+  wrappedOwner = "Ada"           # name on the wrapped pages, as "Ada’s 2025 in books" (default: "My")
+  wrappedTopAuthors = 5          # authors listed on the wrapped pages (default: 5)
+  logURL = "/reading_log.html"   # where the log is served, for links back from the wrapped pages (default: site home)
 ```
 
 When `darkModeEnabled = false`, generate the map with `--no-dark-mode` so both stay light.
@@ -206,10 +260,11 @@ When `darkModeEnabled = false`, generate the map with `--no-dark-mode` so both s
 - Hover a year heading to see book count
 - Mobile: map opens as a full-screen overlay
 - Print-friendly (hides map, shows full list)
+- Yearly wrapped pages with generated share images, `og:` tags and share buttons
 
 ## Requirements
 
-Hugo >= 0.123.0 (extended edition not required).
+Hugo >= 0.159.0 (extended edition not required).
 
 ## License
 

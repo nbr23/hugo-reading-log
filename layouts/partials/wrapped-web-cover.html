@@ -1,0 +1,5 @@
+{{- $out := "" -}}
+{{- with partialCached "wrapped-cover.html" .url .url -}}
+  {{- $out = .Fill (printf "%s Center q82 jpg" $.size) | resources.Copy (printf "%scovers/%s-%s.jpg" $.base (md5 $.url) $.size) -}}
+{{- end -}}
+{{- return $out -}}

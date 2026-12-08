@@ -1,0 +1,32 @@
+{{- $s := . -}}
+{{- $year := int $s.year -}}
+{{- $candidates := slice (dict "title" "The Eclectic" "detail" "A little bit of everything." "score" 0.95) -}}
+{{- if and (ge $s.best 3) (eq (len $s.leaders) 1) -}}
+  {{- $lead := index $s.leaders 0 -}}
+  {{- $candidates = $candidates | append (dict "title" "The Loyalist" "detail" (printf "Kept coming back to %s: %d books." $lead.display $s.best) "score" (div (div (float $s.best) $s.count) 0.17)) -}}
+{{- end -}}
+{{- if ge $s.authorCount 5 -}}
+  {{- $n := len $s.newAuthors -}}
+  {{- $candidates = $candidates | append (dict "title" "The Explorer" "detail" (printf "%d of %d authors were firsts." $n $s.authorCount) "score" (div (div (float $n) $s.authorCount) 0.8)) -}}
+{{- end -}}
+{{- with $s.countryCount -}}
+  {{- $detail := printf "Authors from %d countries" . -}}
+  {{- with $s.newCountries }}{{ $detail = printf "%s, %d of them new" $detail (len .) }}{{ end -}}
+  {{- $candidates = $candidates | append (dict "title" "The Globetrotter" "detail" (printf "%s." $detail) "score" (div (float .) 9)) -}}
+{{- end -}}
+{{- with $s.medianPublished -}}
+  {{- $candidates = $candidates | append (dict "title" "The Time Traveller" "detail" (printf "Half the books came out in %d or earlier." .) "score" (div (float (sub $year .)) 25)) -}}
+{{- end -}}
+{{- with $s.fresh -}}
+  {{- $candidates = $candidates | append (dict "title" "The Early Adopter" "detail" (printf "%d of %d books came out in %d." . $s.count $year) "score" (div (div (float .) $s.count) 0.3)) -}}
+{{- end -}}
+{{- with $s.tags -}}
+  {{- $top := index . 0 -}}
+  {{- $candidates = $candidates | append (dict "title" (printf "The %s Specialist" (title $top.name)) "detail" (printf "%s in %d of %d books." (strings.FirstUpper $top.name) $top.count $s.count) "score" (div (div (float $top.count) $s.count) 0.33)) -}}
+{{- end -}}
+{{- if ge (mul $s.pagesKnown 2) $s.count -}}
+  {{- $avg := math.Round (div (float $s.pages) $s.pagesKnown) -}}
+  {{- $candidates = $candidates | append (dict "title" "The Marathoner" "detail" (printf "%s pages per book on average." (lang.FormatNumber 0 $avg)) "score" (div $avg 380)) -}}
+{{- end -}}
+{{- $candidates = $candidates | append (dict "title" "The Bookworm" "detail" (printf "A book every %s days." (lang.FormatNumber 1 $s.booksEvery)) "score" (div 10.0 $s.booksEvery)) -}}
+{{- return index (sort $candidates "score" "desc") 0 -}}

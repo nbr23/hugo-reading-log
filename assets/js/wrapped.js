@@ -1,0 +1,161 @@
+(function() {
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var numberFormat = new Intl.NumberFormat('en-US');
+
+  function countUp(el) {
+    var target = Number(el.getAttribute('data-count'));
+    if (reduceMotion || !target) return;
+    var start = null;
+    function step(now) {
+      if (start === null) start = now;
+      var progress = Math.min((now - start) / 1400, 1);
+      el.textContent = numberFormat.format(Math.round(target * (1 - Math.pow(1 - progress, 3))));
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    el.textContent = '0';
+    requestAnimationFrame(step);
+  }
+
+  var shareFiles = {};
+
+  function loadShareFile(share) {
+    var image = share.getAttribute('data-share-image');
+    if (!image || shareFiles[image] || !window.File || !navigator.canShare) return;
+    shareFiles[image] = fetch(image)
+      .then(function(response) { return response.blob(); })
+      .then(function(blob) {
+        var file = new File([blob], image.split('/').filter(Boolean).slice(-2).join('-'), { type: blob.type });
+        shareFiles[image] = navigator.canShare({ files: [file] }) ? file : null;
+      })
+      .catch(function() { shareFiles[image] = null; });
+  }
+
+  function reveal(slide) {
+    slide.classList.add('is-visible');
+    slide.querySelectorAll('[data-count]').forEach(countUp);
+    slide.querySelectorAll('.share').forEach(loadShareFile);
+  }
+
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var progress = document.querySelector('.progress');
+  var segments = slides.map(function() {
+    var segment = document.createElement('span');
+    if (progress) progress.appendChild(segment);
+    return segment;
+  });
+  var current = -1;
+
+  function currentIndex() {
+    var line = window.innerHeight * 0.4;
+    var index = 0;
+    slides.forEach(function(slide, i) {
+      if (slide.getBoundingClientRect().top <= line) index = i;
+    });
+    return index;
+  }
+
+  function track() {
+    var index = currentIndex();
+    if (index === current) return;
+    current = index;
+    segments.forEach(function(segment, i) { segment.classList.toggle('is-done', i <= index); });
+    var color = getComputedStyle(slides[index]).getPropertyValue('--fg').trim();
+    if (color) document.documentElement.style.setProperty('--seg', color);
+  }
+
+  var ticking = false;
+  window.addEventListener('scroll', function() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function() {
+      ticking = false;
+      track();
+    });
+  }, { passive: true });
+  window.addEventListener('resize', track);
+  track();
+
+  var keySteps = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 };
+  document.addEventListener('keydown', function(e) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, button, [contenteditable]')) return;
+    var step = keySteps[e.key];
+    if (!step) return;
+    if (e.key === ' ' && e.shiftKey) step = -1;
+    var index = currentIndex();
+    var rect = slides[index].getBoundingClientRect();
+    if (step > 0 && rect.bottom > window.innerHeight + 2) return;
+    if (step < 0 && rect.top < -2) return;
+    var target = slides[Math.min(Math.max(index + step, 0), slides.length - 1)];
+    if (target === slides[index]) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (!entry.isIntersecting) return;
+        reveal(entry.target);
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -25% 0px' });
+    slides.forEach(function(slide) { observer.observe(slide); });
+  } else {
+    slides.forEach(reveal);
+  }
+
+  document.querySelectorAll('.share').forEach(function(share) {
+    var url = share.getAttribute('data-share-url');
+    var text = share.getAttribute('data-share-text');
+    var title = share.getAttribute('data-share-title');
+    var image = share.getAttribute('data-share-image');
+
+    var nativeBtn = share.querySelector('[data-share-native]');
+    if (nativeBtn && navigator.share) {
+      nativeBtn.hidden = false;
+      nativeBtn.addEventListener('pointerenter', function() { loadShareFile(share); });
+      nativeBtn.addEventListener('click', function() {
+        var file = shareFiles[image];
+        var data = file instanceof File
+          ? { files: [file], title: title, text: text + ' ' + url }
+          : { title: title, text: text, url: url };
+        navigator.share(data).catch(function() {});
+      });
+    }
+
+    var copyBtn = share.querySelector('[data-share-copy]');
+    if (copyBtn) {
+      var label = copyBtn.textContent;
+      copyBtn.addEventListener('click', function() {
+        function done() {
+          copyBtn.textContent = copyBtn.getAttribute('data-done');
+          setTimeout(function() { copyBtn.textContent = label; }, 2000);
+        }
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(url).then(done, function() { window.prompt('Copy this link', url); });
+        } else {
+          window.prompt('Copy this link', url);
+        }
+      });
+    }
+
+    var mastodonBtn = share.querySelector('[data-share-mastodon]');
+    if (mastodonBtn) {
+      mastodonBtn.addEventListener('click', function() {
+        var key = 'wrapped-mastodon-server';
+        var saved = '';
+        try { saved = localStorage.getItem(key) || ''; } catch (e) {}
+        var input = window.prompt('Mastodon server, e.g. mastodon.social', saved);
+        if (!input) return;
+        var host = input.trim()
+          .replace(/^https?:\/\//, '')
+          .replace(/^@?[^@\/]+@/, '')
+          .replace(/\/.*$/, '');
+        if (!host) return;
+        try { localStorage.setItem(key, host); } catch (e) {}
+        window.open('https://' + host + '/share?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener');
+      });
+    }
+  });
+})();

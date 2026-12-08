@@ -1,0 +1,36 @@
+{{ define "head" -}}
+{{- $years := sort .Pages "Params.year" "desc" -}}
+{{- with index $years 0 -}}
+  {{- $w := partialCached "wrapped-page.html" . .Params.year -}}
+  {{- partial "wrapped-meta.html" (dict "title" (printf "%s years in books" $w.owner) "description" (printf "Reading Wrapped, %s to %s." (index $years (sub (len $years) 1)).Params.year $w.year) "url" $.Permalink "image" $w.images.og "alt" $w.images.alt "color" $w.card.bg) }}
+  {{ partial "wrapped-palette.html" $w.card }}
+{{- end -}}
+{{- end }}
+
+{{ define "main" -}}
+{{- $log := site.Params.logURL | default site.Home.RelPermalink -}}
+{{- $years := sort .Pages "Params.year" "desc" -}}
+{{- $latest := partialCached "wrapped-page.html" (index $years 0) (index $years 0).Params.year -}}
+<header class="topbar">
+  <a class="topbar-link" href="{{ $log }}">Reading log</a>
+</header>
+<main class="slides">
+  <section class="slide slide-index" style="{{ partial "wrapped-tone.html" $latest.card }}" aria-labelledby="wrapped-index-title">
+    <div class="slide-body">
+      <p class="eyebrow reveal">Reading Wrapped</p>
+      <h1 class="title reveal" id="wrapped-index-title" style="--i: 1"><span class="title-owner">{{ $latest.owner }}</span> <span class="title-tail">years in books</span></h1>
+      <ol class="years">
+        {{- range $i, $page := $years }}
+          {{- $w := partialCached "wrapped-page.html" $page $page.Params.year }}
+        <li class="reveal" style="--i: {{ add $i 2 }}">
+          <a class="year-card" href="{{ $page.RelPermalink }}" style="{{ partial "wrapped-tone.html" $w.card }}">
+            <img src="{{ $w.images.og.RelPermalink }}" width="{{ $w.images.og.Width }}" height="{{ $w.images.og.Height }}" alt="" loading="lazy" />
+            <span class="year-card-text">{{ $w.persona.title }} · {{ $w.lead }}</span>
+          </a>
+        </li>
+        {{- end }}
+      </ol>
+    </div>
+  </section>
+</main>
+{{- end }}
