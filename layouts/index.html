@@ -24,6 +24,10 @@
   {{- end -}}
 {{- end -}}
 {{- $totalCountries := site.Params.totalCountries | default 195 }}
+{{- $coverBase := "" -}}
+{{- with site.GetPage "/wrapped" -}}
+  {{- $coverBase = strings.TrimPrefix site.Home.RelPermalink .RelPermalink -}}
+{{- end }}
     <header id="title-block-header">
       <h1 class="title">{{ site.Params.siteTitle | default site.Title }}</h1>
 {{- if ne site.Params.statsEnabled false }}
@@ -66,7 +70,7 @@
       {{- else if le $rating -5 -}}
         {{- $ratingClass = " rating-low" -}}
       {{- end -}}
-<li{{ with $rating }} data-rating="{{ . }}"{{ end }}{{ with .type }} data-type="{{ delimit . " " }}"{{ end }}{{ with .tags }} data-tags="{{ delimit . " " }}"{{ end }}{{ with .published }} data-decade="{{ partial "decade.html" . }}"{{ end }}><span class="book-title{{ $ratingClass }}">{{ .title | replaceRE "'" "\u2019" }}</span>
+<li{{ with $rating }} data-rating="{{ . }}"{{ end }}{{ with .type }} data-type="{{ delimit . " " }}"{{ end }}{{ with .tags }} data-tags="{{ delimit . " " }}"{{ end }}{{ with .published }} data-decade="{{ partial "decade.html" . }}"{{ end }}>{{ with and site.Params.coversEnabled .cover (partial "wrapped-web-cover.html" (dict "url" .cover "base" $coverBase "size" "120x180")) }}<img class="book-cover" src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="lazy">{{ end }}<span class="book-title{{ $ratingClass }}">{{ .title | replaceRE "'" "\u2019" }}</span>
       {{- $bookAuthors := dict -}}
       {{- range .authors -}}
         {{- $name := index $authorData.names (lower .) -}}

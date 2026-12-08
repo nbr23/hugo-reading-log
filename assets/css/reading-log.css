@@ -853,8 +853,24 @@ li.meta-open > .book-meta,
     display: inline;
   }
 }
-li:has(> .book-meta) > .book-title {
+li:has(> .book-meta) > .book-title,
+li:has(> .book-cover) > .book-title {
   cursor: pointer;
+}
+.book-cover {
+  display: none;
+  float: left;
+  width: 60px;
+  height: auto;
+  margin: 0.15em 0.8em 0 0;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--color-border-light);
+}
+li.meta-open > .book-cover {
+  display: block;
+}
+li.meta-open:has(> .book-cover) {
+  display: flow-root;
 }
 .book-meta-sep {
   margin: 0 0.4em;

@@ -98,7 +98,7 @@ Top-level keys are years (or any string like `"Previously..."`). Each year maps 
 | `type` | string[] | no | Any of `fiction`, `non-fiction`, `technical`, `graphic-novel` |
 | `tags` | string[] | no | Lowercase-kebab genre or topic tags, e.g. `sci-fi`, `history` |
 | `pages` | int | no | Page count, an estimate for the original edition; used by the wrapped pages |
-| `cover` | string | no | Cover image: an `http(s)` URL, or a path under your site's `assets/`; used by the wrapped pages |
+| `cover` | string | no | Cover image: an `http(s)` URL, or a path under your site's `assets/`; used by the wrapped pages and, with `coversEnabled`, the list |
 
 Years are sorted descending. A key named `"Previously…"` is always placed last.
 
@@ -124,6 +124,10 @@ until the book is hovered or focused from the keyboard, or its title is clicked 
 visible on matching books while one of its filters is active. Clicking a chip filters the list
 (and the map) to the books that share it; clicking it again, **Clear filters** or pressing
 Escape clears the filter.
+
+With `coversEnabled = true`, clicking a title also shows the book's `cover` as a thumbnail beside
+it; one book is open at a time, and clicking elsewhere or pressing Escape closes it. Thumbnails are published next to the wrapped covers and lazy-loaded, so the list itself
+fetches none until a book is opened.
 
 Each `<li>` also carries the values as space-separated attributes, so they can be targeted with
 `~=` selectors:
@@ -242,6 +246,7 @@ Any self-contained HTML map can be used — set `mapURL` to its path under `stat
   statsDecadeCutoff = 1950       # older books share one "Earlier" decade column (default: 1950)
   totalCountries = 195           # denominator for the countries-read counter (default: 195)
   darkModeEnabled = true         # follow the system color scheme (default: true; false forces light)
+  coversEnabled = false          # show a book's cover when its title is clicked (default: false)
   wrappedEnabled = true          # build the yearly /wrapped/ pages (default: true)
   wrappedOwner = "Ada"           # name on the wrapped pages, as "Ada’s 2025 in books" (default: "My")
   wrappedTopAuthors = 5          # authors listed on the wrapped pages (default: 5)

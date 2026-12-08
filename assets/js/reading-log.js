@@ -356,12 +356,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
   document.querySelectorAll('.book-list li > .book-title').forEach(function(title) {
     var li = title.parentElement;
-    if (!li.querySelector('.book-meta')) return;
+    if (!li.querySelector('.book-meta, .book-cover')) return;
     title.addEventListener('click', function(e) {
       e.stopPropagation();
       li.classList.toggle('meta-open');
     });
   });
+
+  function closeOpenBooks() {
+    document.querySelectorAll('.book-list li.meta-open').forEach(function(li) {
+      li.classList.remove('meta-open');
+    });
+  }
+
+  // Capture phase: author and tag buttons stop propagation, which would otherwise keep a book open
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.book-list li.meta-open')) closeOpenBooks();
+  }, true);
 
   document.querySelectorAll('[data-tag-kind][data-tag]').forEach(function(el) {
     el.addEventListener('click', function(e) {
@@ -377,7 +388,9 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && (activeAuthor || activeCountry || activeYear || activeTag)) {
+    if (e.key !== 'Escape') return;
+    closeOpenBooks();
+    if (activeAuthor || activeCountry || activeYear || activeTag) {
       clearFilter();
     }
   });
