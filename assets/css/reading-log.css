@@ -769,15 +769,6 @@ header h1 {
 font-size: 1.5em;
 margin: 0;
 }
-.wrapped-link {
-  margin: 0.6em 0 0;
-  font-size: 0.8em;
-  color: var(--color-muted);
-}
-.wrapped-link a {
-  color: var(--color-accent);
-  font-weight: 600;
-}
 #TOC li {
 list-style: none;
 }
