@@ -70,18 +70,20 @@
       {{- else if le $rating -5 -}}
         {{- $ratingClass = " rating-low" -}}
       {{- end -}}
-<li{{ with $rating }} data-rating="{{ . }}"{{ end }}{{ with .type }} data-type="{{ delimit . " " }}"{{ end }}{{ with .tags }} data-tags="{{ delimit . " " }}"{{ end }}{{ with .published }} data-decade="{{ partial "decade.html" . }}"{{ end }}>{{ with and site.Params.coversEnabled .cover (partial "wrapped-web-cover.html" (dict "url" .cover "base" $coverBase "size" "120x180")) }}<img class="book-cover" src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="lazy">{{ end }}<span class="book-title{{ $ratingClass }}">{{ .title | replaceRE "'" "\u2019" }}</span>
+<li{{ with $rating }} data-rating="{{ . }}"{{ end }}{{ with .type }} data-type="{{ delimit . " " }}"{{ end }}{{ with .tags }} data-tags="{{ delimit . " " }}"{{ end }}{{ with .published }} data-decade="{{ partial "decade.html" . }}"{{ end }}><span class="book-title{{ $ratingClass }}">{{ .title | replaceRE "'" "\u2019" }}</span>
       {{- $bookAuthors := dict -}}
       {{- range .authors -}}
         {{- $name := index $authorData.names (lower .) -}}
         {{- $key := lower $name -}}
         {{- if not (isset $bookAuthors $key) -}}
-          {{- if $bookAuthors }}, {{ else }} - {{ end -}}
+          {{- if $bookAuthors }}, {{ else }}<span class="book-by"> - </span>{{ end -}}
 <button type="button" class="author" data-author="{{ $key }}" data-name="{{ $name }}" aria-pressed="false">{{ . | replaceRE "'" "\u2019" }}</button>
           {{- $bookAuthors = merge $bookAuthors (dict $key true) -}}
         {{- end -}}
       {{- end -}}
-{{- if or .published .type .tags }}{{ $first := true }} <span class="book-meta">{{ with .published }}<span class="book-year">{{ . }}</span>{{ $first = false }}{{ end }}{{ range .type }}{{ if not $first }}<span class="book-meta-sep" aria-hidden="true">·</span>{{ end }}{{ $first = false }}<button type="button" class="tag tag-type" data-tag-kind="type" data-tag="{{ . }}" aria-pressed="false">{{ . }}</button>{{ end }}{{ range .tags }}{{ if not $first }}<span class="book-meta-sep" aria-hidden="true">·</span>{{ end }}{{ $first = false }}<button type="button" class="tag" data-tag-kind="tags" data-tag="{{ . }}" aria-pressed="false">{{ . }}</button>{{ end }}</span>{{- end -}}
+{{- $published := .published -}}
+{{- if or .published .pages .type .tags }}{{ $first := true }} <span class="book-meta">{{ if or .published .pages }}<span class="book-facts">{{ with .published }}<span class="book-year">{{ . }}</span>{{ end }}{{ with .pages }}<span class="book-pages">{{ if $published }}<span class="book-meta-sep" aria-hidden="true">·</span>{{ end }}{{ . }} pages</span>{{ end }}</span>{{ end }}{{ if or .type .tags }}{{ if .published }}<span class="book-meta-sep book-group-sep" aria-hidden="true">·</span>{{ end }}<span class="book-chips">{{ range .type }}{{ if not $first }}<span class="book-meta-sep" aria-hidden="true">·</span>{{ end }}{{ $first = false }}<button type="button" class="tag tag-type" data-tag-kind="type" data-tag="{{ . }}" aria-pressed="false">{{ . }}</button>{{ end }}{{ range .tags }}{{ if not $first }}<span class="book-meta-sep" aria-hidden="true">·</span>{{ end }}{{ $first = false }}<button type="button" class="tag" data-tag-kind="tags" data-tag="{{ . }}" aria-pressed="false">{{ . }}</button>{{ end }}</span>{{ end }}</span>{{- end -}}
+{{- with and site.Params.coversEnabled .cover (partial "wrapped-web-cover.html" (dict "url" .cover "base" $coverBase "size" "120x180")) }}<img class="book-cover" src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="lazy">{{ end }}
 </li>
     {{- end -}}
   {{- end }}

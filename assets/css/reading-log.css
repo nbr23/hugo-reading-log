@@ -857,20 +857,57 @@ li:has(> .book-meta) > .book-title,
 li:has(> .book-cover) > .book-title {
   cursor: pointer;
 }
+.book-pages,
 .book-cover {
   display: none;
-  float: left;
-  width: 60px;
-  height: auto;
-  margin: 0.15em 0.8em 0 0;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px var(--color-border-light);
+}
+li.meta-open:has(> .book-cover) {
+  --cover-width: 80px;
+  position: relative;
+  min-height: calc(var(--cover-width) * 1.5);
+  padding-left: calc(var(--cover-width) + 1.1em);
+  animation: book-card-in 0.15s ease-out;
 }
 li.meta-open > .book-cover {
   display: block;
+  position: absolute;
+  top: 0.6em;
+  left: 0;
+  width: var(--cover-width);
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--color-border-light), 0 2px 8px rgba(0, 0, 0, 0.15);
 }
-li.meta-open:has(> .book-cover) {
-  display: flow-root;
+li.meta-open:has(> .book-cover) > .book-title {
+  display: block;
+  font-size: 1.05em;
+  line-height: 1.3;
+}
+li.meta-open:has(> .book-cover) > .book-by,
+li.meta-open:has(> .book-cover) .book-group-sep {
+  display: none;
+}
+li.meta-open:has(> .book-cover) > .book-meta {
+  display: block;
+  margin-top: 0.5em;
+  line-height: 1.6;
+}
+li.meta-open:has(> .book-cover) .book-facts,
+li.meta-open:has(> .book-cover) .book-chips {
+  display: block;
+}
+li.meta-open:has(> .book-cover) .book-pages {
+  display: inline;
+}
+@keyframes book-card-in {
+  from {
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  li.meta-open:has(> .book-cover) {
+    animation: none;
+  }
 }
 .book-meta-sep {
   margin: 0 0.4em;

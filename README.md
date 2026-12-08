@@ -125,9 +125,11 @@ visible on matching books while one of its filters is active. Clicking a chip fi
 (and the map) to the books that share it; clicking it again, **Clear filters** or pressing
 Escape clears the filter.
 
-With `coversEnabled = true`, clicking a title also shows the book's `cover` as a thumbnail beside
-it; one book is open at a time, and clicking elsewhere or pressing Escape closes it. Thumbnails are published next to the wrapped covers and lazy-loaded, so the list itself
-fetches none until a book is opened.
+With `coversEnabled = true`, clicking the title of a book with a `cover` opens it as a card: the
+cover on the left, and the title, authors, publication year, page count and chips stacked on the
+right. One book is open at a time; clicking elsewhere or pressing Escape closes it. Thumbnails are
+published next to the wrapped covers and lazy-loaded, so the list itself fetches none until a book
+is opened.
 
 Each `<li>` also carries the values as space-separated attributes, so they can be targeted with
 `~=` selectors:
