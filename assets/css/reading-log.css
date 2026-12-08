@@ -858,7 +858,36 @@ li:has(> .book-cover) > .book-title {
   cursor: pointer;
 }
 .book-pages,
-.book-cover {
+.book-cover,
+.book-author-flags {
+  display: none;
+}
+.book-author-flags {
+  margin-left: 0.35em;
+}
+.book-author-flag {
+  font: inherit;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  padding: 0 0.1em;
+  cursor: pointer;
+}
+.book-author-flag + .book-author-flag {
+  margin-left: 0.1em;
+}
+.book-author-flag:hover,
+.book-author-flag[aria-pressed="true"] {
+  background-color: var(--color-highlight-bg);
+}
+.book-author-flag:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+li.meta-open:has(> .book-cover) .book-author-flags {
+  display: inline;
+}
+li.meta-open:has(> .book-cover) .author-flag {
   display: none;
 }
 li.meta-open:has(> .book-cover) {

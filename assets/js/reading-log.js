@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('#panel-stats [data-tag-kind]').forEach(function(el) {
       el.setAttribute('aria-pressed', String(isActiveTag(el.getAttribute('data-tag-kind'), el.getAttribute('data-tag'))));
     });
-    document.querySelectorAll('#panel-stats [data-country]').forEach(function(el) {
+    document.querySelectorAll('#panel-stats [data-country], .book-author-flag').forEach(function(el) {
       var year = el.getAttribute('data-country-year');
       var selected = activeCountry === el.getAttribute('data-country') && (!year || (activeYear && activeYear.id === year));
       el.setAttribute('aria-pressed', String(Boolean(selected)));
@@ -360,6 +360,37 @@ document.addEventListener('DOMContentLoaded', function() {
     title.addEventListener('click', function(e) {
       e.stopPropagation();
       li.classList.toggle('meta-open');
+    });
+  });
+
+  document.querySelectorAll('.book-list li > .book-cover').forEach(function(cover) {
+    cover.parentElement.querySelectorAll(':scope > .author').forEach(function(a) {
+      var countries = (authorCountries[a.getAttribute('data-name')] || []).filter(function(c) {
+        return countryToCode[c];
+      });
+      if (!countries.length) return;
+      var flags = document.createElement('span');
+      flags.className = 'book-author-flags';
+      countries.forEach(function(country) {
+        var flag = document.createElement('button');
+        flag.type = 'button';
+        flag.className = 'book-author-flag';
+        flag.textContent = getFlagEmoji(countryToCode[country]);
+        flag.title = country;
+        flag.setAttribute('data-country', country);
+        flag.setAttribute('aria-label', 'Filter by ' + country);
+        flag.setAttribute('aria-pressed', 'false');
+        flag.addEventListener('click', function(e) {
+          e.stopPropagation();
+          if (activeCountry === country) {
+            clearFilter();
+          } else {
+            filterByCountry(country, false);
+          }
+        });
+        flags.appendChild(flag);
+      });
+      a.after(flags);
     });
   });
 

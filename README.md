@@ -126,8 +126,8 @@ visible on matching books while one of its filters is active. Clicking a chip fi
 Escape clears the filter.
 
 With `coversEnabled = true`, clicking the title of a book with a `cover` opens it as a card: the
-cover on the left, and the title, authors, publication year, page count and chips stacked on the
-right. One book is open at a time; clicking elsewhere or pressing Escape closes it. Thumbnails are
+cover on the left, and the title, authors with their country flags, publication year, page count
+and chips stacked on the right. Clicking a flag filters the list by that country. One book is open at a time; clicking elsewhere or pressing Escape closes it. Thumbnails are
 published next to the wrapped covers and lazy-loaded, so the list itself fetches none until a book
 is opened.
 
