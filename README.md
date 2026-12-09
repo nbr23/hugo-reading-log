@@ -107,7 +107,7 @@ Years are sorted descending. A key named `"Previously…"` is always placed last
 `rating` is an integer from -5 (strongly not recommended) to 5 (strongly recommended). Omitting it
 is the same as `0` — neutral, rendered exactly like an unrated book.
 
-Titles are wrapped in `<span class="book-title">`. Ratings at or above 5 also get `rating-high`
+Titles use the `book-title` class. Titles with details or a cover are buttons. Ratings at or above 5 also get `rating-high`
 (bold), and ratings at or below -5 get `rating-low` (muted); values in between are styled as
 neutral. The raw value is available as `data-rating` on the `<li>` whenever it is non-zero, so you
 can style intermediate values yourself:

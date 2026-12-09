@@ -354,12 +354,11 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 
-  document.querySelectorAll('.book-list li > .book-title').forEach(function(title) {
+  document.querySelectorAll('.book-list li > button.book-title').forEach(function(title) {
     var li = title.parentElement;
-    if (!li.querySelector('.book-meta, .book-cover')) return;
     title.addEventListener('click', function(e) {
       e.stopPropagation();
-      li.classList.toggle('meta-open');
+      title.setAttribute('aria-expanded', String(li.classList.toggle('meta-open')));
     });
   });
 
@@ -397,6 +396,7 @@ document.addEventListener('DOMContentLoaded', function() {
   function closeOpenBooks() {
     document.querySelectorAll('.book-list li.meta-open').forEach(function(li) {
       li.classList.remove('meta-open');
+      li.querySelector('.book-title').setAttribute('aria-expanded', 'false');
     });
   }
 
@@ -544,7 +544,10 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     tooltip.hidden = false;
     setHeatAxes(el, true);
+    positionTooltip(el);
+  }
 
+  function positionTooltip(el) {
     var rect = el.getBoundingClientRect();
     var tipRect = tooltip.getBoundingClientRect();
     var left = rect.left + rect.width / 2 - tipRect.width / 2;
@@ -597,7 +600,20 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') hideTooltip();
     });
-    document.getElementById('panel-stats').addEventListener('scroll', hideTooltip);
+    document.getElementById('panel-stats').addEventListener('scroll', function() {
+      if (!tooltipTarget) return;
+      var focused = document.activeElement;
+      if (!tooltipPinned && this.contains(focused) && focused.hasAttribute('data-tip-value')) {
+        var anchor = focused.getBoundingClientRect();
+        var panel = this.getBoundingClientRect();
+        if (anchor.bottom > panel.top && anchor.top < panel.bottom) {
+          if (tooltipTarget === focused) positionTooltip(focused);
+          else showTooltip(focused);
+          return;
+        }
+      }
+      hideTooltip();
+    });
     window.addEventListener('resize', hideTooltip);
   }
 

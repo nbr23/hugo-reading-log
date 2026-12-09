@@ -152,6 +152,33 @@
   <button type="button" data-clear-filter>Clear filters</button>
 </div>
 <div class="stats-dashboard">
+{{- if $years }}
+<section class="stats-section stats-section-wide" aria-labelledby="stats-years-title">
+  <h3 id="stats-years-title">Books per year</h3>
+  <ol class="stat-columns">
+  {{- range $years }}
+    {{- $year := . }}
+    {{- $n := index $yearCounts $year }}
+    {{- $best := 0 }}
+    {{- $leaders := slice }}
+    {{- range $byCount }}
+      {{- $c := len (index .years $year | default slice) }}
+      {{- if gt $c $best }}
+        {{- $best = $c }}
+        {{- $leaders = slice (.name | replaceRE "'" "’") }}
+      {{- else if and $c (eq $c $best) }}
+        {{- $leaders = $leaders | append (.name | replaceRE "'" "’") }}
+      {{- end }}
+    {{- end }}
+    {{- $detail := slice }}
+    {{- if ge $best 2 }}
+      {{- $detail = slice (printf "Most read: %s (%d)" (delimit (first 3 $leaders) ", ") $best) }}
+    {{- end }}
+    <li><button type="button" class="stat-column" data-year-id="{{ $year | lower | replaceRE `…` `` | replaceRE `\s` `-` }}" aria-pressed="false" aria-label="{{ $year }}: {{ $n }} book{{ if ne $n 1 }}s{{ end }}" data-tip-value="{{ $n }} book{{ if ne $n 1 }}s{{ end }}" data-tip-label="{{ $year }}" data-tip-detail="{{ $detail | jsonify }}"><span class="stat-column-track"><span class="stat-value">{{ $n }}</span><span class="stat-fill" style="--pct: {{ div (float $n) $maxYear }}"></span></span><span class="stat-label">{{ $year }}</span></button></li>
+  {{- end }}
+  </ol>
+</section>
+{{- end }}
 {{- with $yearSummaries }}
 <section class="stats-section stats-section-wide" aria-labelledby="stats-summary-title">
   <h3 id="stats-summary-title">Year summaries</h3>
@@ -254,7 +281,7 @@
   {{- $discoveries = merge $discoveries (dict $year (dict "new" $new "returning" $returning)) }}
   {{- $maxAuthors = math.Max $maxAuthors (add $new $returning) }}
 {{- end }}
-<section class="stats-section" aria-labelledby="stats-discovery-title">
+<section class="stats-section stats-section-wide" aria-labelledby="stats-discovery-title">
   <h3 id="stats-discovery-title">New vs returning authors by year</h3>
   <p class="stat-note">Each author counts once per year. New means their first appearance in this log; authors in “Previously…” count as returning.</p>
   <div class="stat-legend"><span><i class="stat-new" aria-hidden="true"></i>New</span><span><i class="stat-returning" aria-hidden="true"></i>Returning</span></div>
@@ -331,33 +358,6 @@
     </div>
   </details>
   {{- end }}
-</section>
-{{- end }}
-{{- if $years }}
-<section class="stats-section" aria-labelledby="stats-years-title">
-  <h3 id="stats-years-title">Books per year</h3>
-  <ol class="stat-columns">
-  {{- range $years }}
-    {{- $year := . }}
-    {{- $n := index $yearCounts $year }}
-    {{- $best := 0 }}
-    {{- $leaders := slice }}
-    {{- range $byCount }}
-      {{- $c := len (index .years $year | default slice) }}
-      {{- if gt $c $best }}
-        {{- $best = $c }}
-        {{- $leaders = slice (.name | replaceRE "'" "’") }}
-      {{- else if and $c (eq $c $best) }}
-        {{- $leaders = $leaders | append (.name | replaceRE "'" "’") }}
-      {{- end }}
-    {{- end }}
-    {{- $detail := slice }}
-    {{- if ge $best 2 }}
-      {{- $detail = slice (printf "Most read: %s (%d)" (delimit (first 3 $leaders) ", ") $best) }}
-    {{- end }}
-    <li><button type="button" class="stat-column" data-year-id="{{ $year | lower | replaceRE `…` `` | replaceRE `\s` `-` }}" aria-pressed="false" aria-label="{{ $year }}: {{ $n }} book{{ if ne $n 1 }}s{{ end }}" data-tip-value="{{ $n }} book{{ if ne $n 1 }}s{{ end }}" data-tip-label="{{ $year }}" data-tip-detail="{{ $detail | jsonify }}"><span class="stat-column-track"><span class="stat-value">{{ $n }}</span><span class="stat-fill" style="--pct: {{ div (float $n) $maxYear }}"></span></span><span class="stat-label">{{ $year }}</span></button></li>
-  {{- end }}
-  </ol>
 </section>
 {{- end }}
 {{- with $types }}
