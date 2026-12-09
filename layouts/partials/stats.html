@@ -138,19 +138,6 @@
     {{- $maxHeat = math.Max $maxHeat (len .) -}}
   {{- end -}}
 {{- end }}
-<div class="stats-scope-control">
-  <label for="stats-scope">Reading period</label>
-  <select id="stats-scope" aria-controls="stats-rankings" autocomplete="off">
-    <option value="all">All time</option>
-    {{- range sort $years "value" "desc" }}
-    <option value="{{ . }}">{{ . }}</option>
-    {{- end }}
-  </select>
-</div>
-<div class="filter-status" data-filter-status hidden>
-  <span data-filter-summary></span>
-  <button type="button" data-clear-filter>Clear filters</button>
-</div>
 <div class="stats-dashboard">
 {{- if $years }}
 <section class="stats-section stats-section-wide" aria-labelledby="stats-years-title">

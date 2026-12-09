@@ -102,13 +102,36 @@
 {{- $tabsOn := and $mapOn $statsOn -}}
 {{- if or $mapOn $statsOn }}
   <div class="map-panel" id="map-panel">
-    <button class="map-close-btn" id="map-close-btn" aria-label="Close panel">&times;</button>
+    <header class="panel-header">
+      <button type="button" class="map-close-btn" id="map-close-btn" aria-label="Close panel">&times;</button>
 {{- if $tabsOn }}
-    <div class="panel-tabs" role="tablist" aria-label="Map and stats">
-      <button type="button" class="panel-tab" role="tab" id="tab-map" aria-controls="panel-map" aria-selected="true">Map</button>
-      <button type="button" class="panel-tab" role="tab" id="tab-stats" aria-controls="panel-stats" aria-selected="false" tabindex="-1">Stats</button>
-    </div>
+      <div class="panel-tabs" role="tablist" aria-label="Map and stats">
+        <button type="button" class="panel-tab" role="tab" id="tab-map" aria-controls="panel-map" aria-selected="true">Map</button>
+        <button type="button" class="panel-tab" role="tab" id="tab-stats" aria-controls="panel-stats" aria-selected="false" tabindex="-1">Stats</button>
+      </div>
 {{- end }}
+      <label class="period-control">
+        <span>Reading period</span>
+        <select id="stats-scope" autocomplete="off">
+          <option value="all">All time</option>
+          {{- range $years }}
+          {{- if and (ne . "Previously…") (where (index $data .) "hidden" "ne" true) }}
+          <option value="{{ . }}">{{ . }}</option>
+          {{- end }}
+          {{- end }}
+        </select>
+      </label>
+{{- if $mapOn }}
+      <div class="count-mode" role="group" aria-label="Count by" hidden>
+        <button type="button" data-mode="authors" aria-pressed="false">Authors</button>
+        <button type="button" data-mode="books" aria-pressed="false">Books</button>
+      </div>
+{{- end }}
+    </header>
+    <div class="filter-status" data-filter-status hidden>
+      <span data-filter-summary></span>
+      <button type="button" data-clear-filter>Clear filters</button>
+    </div>
 {{- if $mapOn }}
     <div class="panel-view" id="panel-map"{{ if $tabsOn }} role="tabpanel" aria-labelledby="tab-map"{{ end }}>
       <iframe src="{{ site.Params.mapURL | default `authors_map.html` }}" title="World map of authors"></iframe>

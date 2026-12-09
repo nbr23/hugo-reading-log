@@ -42,6 +42,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var activeYear = null;
   var activeTag = null;
   var mapIframe = document.querySelector('#map-panel iframe');
+  var countMode = document.querySelector('.count-mode');
   var lastMapMsg = null;
   var viewInHash = false;
   var tagKinds = ['type', 'tags', 'decade'];
@@ -429,7 +430,13 @@ document.addEventListener('DOMContentLoaded', function() {
   window.addEventListener('message', function(e) {
     var data = e.data;
     if (!data || !data.type) return;
-    if (data.type === 'filterCountry' && data.country) {
+    if (data.type === 'countMode' && mapIframe && e.source === mapIframe.contentWindow) {
+      if (data.mode !== 'authors' && data.mode !== 'books') return;
+      countMode.querySelectorAll('button').forEach(function(button) {
+        button.setAttribute('aria-pressed', String(button.dataset.mode === data.mode));
+      });
+      countMode.hidden = false;
+    } else if (data.type === 'filterCountry' && data.country) {
       filterByCountry(data.country, true);
     } else if (data.type === 'filterAuthor' && data.author) {
       filterByAuthor(data.author, true);
@@ -441,7 +448,7 @@ document.addEventListener('DOMContentLoaded', function() {
   document.querySelectorAll('[data-clear-filter]').forEach(function(el) {
     el.addEventListener('click', function(e) {
       e.stopPropagation();
-      var target = this.closest('#panel-stats') ? statsScope : document.querySelector('.year-toggle');
+      var target = this.closest('#map-panel') ? statsScope : document.querySelector('.year-toggle');
       clearFilter();
       if (target) target.focus();
     });
@@ -728,9 +735,20 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   if (mapIframe) {
+    function requestCountMode() {
+      countMode.hidden = true;
+      mapIframe.contentWindow.postMessage({ type: 'requestCountMode' }, '*');
+    }
+    countMode.querySelectorAll('button').forEach(function(button) {
+      button.addEventListener('click', function() {
+        mapIframe.contentWindow.postMessage({ type: 'setCountMode', mode: button.dataset.mode }, '*');
+      });
+    });
     mapIframe.addEventListener('load', function() {
+      requestCountMode();
       if (lastMapMsg) sendToMap(lastMapMsg);
-    }, { once: true });
+    });
+    requestCountMode();
   }
 
   window.addEventListener('hashchange', applyHash);
