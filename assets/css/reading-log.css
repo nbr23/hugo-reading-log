@@ -832,6 +832,9 @@ li.meta-open > .book-meta,
   display: inline;
 }
 @media (hover: hover) {
+  .book-list > ul > li:hover {
+    background-color: color-mix(in srgb, var(--color-highlight-bg) 55%, var(--color-paper));
+  }
   li:hover > .book-meta {
     display: inline;
   }
