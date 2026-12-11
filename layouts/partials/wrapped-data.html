@@ -82,8 +82,14 @@
     {{- $bookPages := int (.pages | default 0) -}}
     {{- if gt $bookPages 0 }}{{ $knownPages = add $knownPages $bookPages }}{{ end -}}
     {{- $rating := int (.rating | default 0) -}}
+    {{- $url := .url -}}
+    {{- if not $url -}}
+      {{- $query := strings.TrimSpace (printf "%s %s" .title (delimit $bookAuthors " ")) -}}
+      {{- $url = printf "https://duckduckgo.com/?%s" (querify "q" $query) -}}
+    {{- end -}}
     {{- $books = $books | append (dict
       "title" $title
+      "url" $url
       "authors" $bookAuthors
       "byline" (delimit $bookAuthors ", " | replaceRE "'" "’")
       "published" (int (.published | default 0))

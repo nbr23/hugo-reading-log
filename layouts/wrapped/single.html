@@ -36,11 +36,11 @@
     </div>
     {{- with $s.highlights }}
     {{- $fan := slice (dict "order" 3 "rot" 0 "lift" 0 "z" 3) (dict "order" 2 "rot" -7 "lift" 1 "z" 2) (dict "order" 4 "rot" 7 "lift" 1 "z" 2) (dict "order" 1 "rot" -14 "lift" 3 "z" 1) (dict "order" 5 "rot" 14 "lift" 3 "z" 1) }}
-    <ul class="fan" aria-hidden="true">
+    <ul class="fan" aria-label="Featured books">
       {{- range $i, $book := . }}
         {{- $spot := index $fan $i }}
         {{- with partial "wrapped-web-cover.html" (dict "url" $book.cover "base" $base "size" "300x450") }}
-      <li class="fan-item reveal" style="--i: {{ add $i 3 }}; --rot: {{ $spot.rot }}deg; --lift: {{ $spot.lift }}rem; order: {{ $spot.order }}; z-index: {{ $spot.z }}"><img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="eager" /></li>
+      <li class="fan-item reveal" style="--i: {{ add $i 3 }}; --rot: {{ $spot.rot }}deg; --lift: {{ $spot.lift }}rem; order: {{ $spot.order }}; --z: {{ $spot.z }}"><a href="{{ $book.url }}"><img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $book.title }}{{ with $book.byline }} by {{ . }}{{ end }}" loading="eager" /></a></li>
         {{- end }}
       {{- end }}
     </ul>
@@ -68,11 +68,13 @@
         <li class="wall-item">
           {{- $img := "" }}
           {{- with .cover }}{{ $img = partialCached "wrapped-web-cover.html" (dict "url" . "base" $base "size" "300x450") . $base "300x450" }}{{ end }}
-          {{- if $img }}
-          <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ .title }}{{ with .byline }} by {{ . }}{{ end }}" loading="lazy" />
-          {{- else }}
-          <div class="wall-tile"><span class="wall-title">{{ .title }}</span><span class="wall-by">{{ .byline }}</span></div>
-          {{- end }}
+          <a href="{{ .url }}">
+            {{- if $img }}
+            <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ .title }}{{ with .byline }} by {{ . }}{{ end }}" loading="lazy" />
+            {{- else }}
+            <div class="wall-tile"><span class="wall-title">{{ .title }}</span><span class="wall-by">{{ .byline }}</span></div>
+            {{- end }}
+          </a>
         </li>
         {{- end }}
       </ol>

@@ -7,7 +7,7 @@
   {{- end }}
   <div>
     <p class="callout-label">{{ .label }}</p>
-    <p class="callout-title">{{ $book.title }}</p>
+    <p class="callout-title"><a href="{{ $book.url }}">{{ $book.title }}</a></p>
     <p class="callout-meta">{{ delimit (slice $book.byline (.detail | default "") | complement (slice "")) " · " }}</p>
   </div>
 </div>

@@ -472,10 +472,19 @@ a.chip:hover {
 }
 .fan-item {
   position: relative;
+  z-index: var(--z);
   flex: 0 1 clamp(5rem, 17vw, 12rem);
   margin: 0 -1.6vw;
   rotate: var(--rot, 0deg);
   translate: 0 var(--lift, 0);
+}
+.fan-item:focus-within {
+  z-index: 4;
+}
+.fan-item a,
+.wall-item a {
+  display: block;
+  border-radius: 0.3rem;
 }
 .fan img {
   display: block;
@@ -549,6 +558,12 @@ a.chip:hover {
 }
 .wall-title {
   font-weight: 800;
+}
+.wall-item a {
+  text-decoration: none;
+}
+.wall-item a:hover .wall-title {
+  text-decoration: underline;
 }
 .wall-by {
   opacity: 0.75;

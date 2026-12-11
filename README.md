@@ -99,6 +99,7 @@ Top-level keys are years (or any string like `"Previously..."`). Each year maps 
 | `tags` | string[] | no | Lowercase-kebab genre or topic tags, e.g. `sci-fi`, `history` |
 | `pages` | int | no | Page count, an estimate for the original edition; used by the wrapped pages |
 | `cover` | string | no | Cover image: an `http(s)` URL, or a path under your site's `assets/`; used by the wrapped pages and, with `coversEnabled`, the list |
+| `url` | string | no | Book link for Wrapped. Prefer an Open Library work URL. Omit it to use a DuckDuckGo search for the title and authors. |
 
 Years are sorted descending. A key named `"Previously…"` is always placed last.
 
