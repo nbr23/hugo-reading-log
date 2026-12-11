@@ -53,7 +53,9 @@
         {{- $bookCountries = merge $bookCountries (dict . true) -}}
       {{- end -}}
     {{- end -}}
+    {{- $bookCountryList := slice -}}
     {{- range $country, $_ := $bookCountries -}}
+      {{- $bookCountryList = $bookCountryList | append $country -}}
       {{- $entry := index $countries $country | default (dict "count" 0) -}}
       {{- $countries = merge $countries (dict $country (dict "name" $country "count" (add $entry.count 1) "flag" (index $flags $country | default "") "new" (not (isset $knownCountries $country)))) -}}
     {{- end -}}
@@ -79,6 +81,9 @@
       "pages" $bookPages
       "cover" (.cover | default "")
       "rating" $rating
+      "countries" $bookCountryList
+      "types" (.type | default slice)
+      "tags" (.tags | default slice)
       "order" $order
     ) -}}
   {{- end -}}
@@ -137,26 +142,42 @@
 
   {{- $ranked := slice -}}
   {{- range where $books "cover" "!=" "" -}}
+    {{- if not (partialCached "wrapped-cover.html" .cover .cover) }}{{ continue }}{{ end -}}
     {{- $book := . -}}
     {{- $authorBest := 0 -}}
-    {{- $lead := "-" -}}
     {{- range $book.authors }}{{ $authorBest = math.Max $authorBest (index $authors (lower .)).count }}{{ end -}}
-    {{- with $book.authors }}{{ $lead = lower (index . 0) }}{{ end -}}
-    {{- $ranked = $ranked | append (merge $book (dict "lead" $lead "score" (sub (add (mul (add $book.rating 5) 1000000) (mul $authorBest 1000)) $book.order))) -}}
+    {{- $ranked = $ranked | append (merge $book (dict "authorReads" $authorBest)) -}}
   {{- end -}}
+  {{- $ranked = sort (sort $ranked "authorReads" "desc") "rating" "desc" -}}
   {{- $highlights := slice -}}
-  {{- $rest := slice -}}
-  {{- $picks := dict -}}
-  {{- range sort $ranked "score" "desc" -}}
-    {{- $n := index $picks .lead | default 0 -}}
-    {{- if lt $n 2 -}}
-      {{- $highlights = $highlights | append . -}}
-      {{- $picks = merge $picks (dict .lead (add $n 1)) -}}
-    {{- else -}}
-      {{- $rest = $rest | append . -}}
+  {{- $featuredCountries := slice -}}
+  {{- $featuredAuthors := slice -}}
+  {{- $featuredTypes := slice -}}
+  {{- $featuredTags := slice -}}
+  {{- range seq 5 -}}
+    {{- if not $ranked }}{{ break }}{{ end -}}
+    {{- $pick := index $ranked 0 -}}
+    {{- if $highlights -}}
+      {{- $bestDiversity := -1 -}}
+      {{- range where $ranked "rating" $pick.rating -}}
+        {{- $newCountry := gt (len (complement $featuredCountries .countries)) 0 -}}
+        {{- $newAuthors := and (gt (len .authors) 0) (not (intersect .authors $featuredAuthors)) -}}
+        {{- $newType := gt (len (complement $featuredTypes .types)) 0 -}}
+        {{- $distinctTags := and (gt (len .tags) 0) (not (intersect .tags $featuredTags)) -}}
+        {{- $diversity := add (cond $newCountry 8 0) (cond $newAuthors 4 0) (cond $newType 2 0) (cond $distinctTags 1 0) -}}
+        {{- if gt $diversity $bestDiversity -}}
+          {{- $pick = . -}}
+          {{- $bestDiversity = $diversity -}}
+        {{- end -}}
+      {{- end -}}
     {{- end -}}
+    {{- $highlights = $highlights | append $pick -}}
+    {{- $ranked = where $ranked "cover" "!=" $pick.cover -}}
+    {{- $featuredCountries = union $featuredCountries $pick.countries -}}
+    {{- $featuredAuthors = union $featuredAuthors $pick.authors -}}
+    {{- $featuredTypes = union $featuredTypes $pick.types -}}
+    {{- $featuredTags = union $featuredTags $pick.tags -}}
   {{- end -}}
-  {{- $highlights = $highlights | append $rest -}}
   {{- $previous := "" -}}
   {{- if and $prev (eq (int $prev.year) (sub $yearInt 1)) }}{{ $previous = $prev }}{{ end -}}
 

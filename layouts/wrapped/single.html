@@ -34,7 +34,7 @@
       <p class="note reveal" style="--i: 3">The year isn’t over yet. These numbers run to {{ now.Format "2 January" }}.</p>
       {{- end }}
     </div>
-    {{- with first 5 $s.highlights }}
+    {{- with $s.highlights }}
     {{- $fan := slice (dict "order" 3 "rot" 0 "lift" 0 "z" 3) (dict "order" 2 "rot" -7 "lift" 1 "z" 2) (dict "order" 4 "rot" 7 "lift" 1 "z" 2) (dict "order" 1 "rot" -14 "lift" 3 "z" 1) (dict "order" 5 "rot" 14 "lift" 3 "z" 1) }}
     <ul class="fan" aria-hidden="true">
       {{- range $i, $book := . }}
