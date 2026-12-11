@@ -202,6 +202,14 @@ cache persists, for example:
   maxAge = -1
 ```
 
+The intro features up to five distinct covers. Ratings come first, with the most-read
+author and log order breaking ties for the center cover. For the other slots,
+`wrappedCoverDiversity` controls the order of tiebreakers between equally rated books.
+By default it favors an author country, author, or book type that has not yet appeared
+in the lineup, then a book with genre tags that do not overlap with the featured books.
+Reorder or omit criteria to change the priority, or set it to `[]` to use the same
+ranking for every slot as for the center cover.
+
 Colors come from the flat tones in the theme's `data/wrapped_tones.yaml`; copy that file to
 your site's `data/` to override it. Each tone has a background `bg`, a display color `fg` for
 large text and a body-text color `sub`. Tones with `card: true` are candidates for a year's
@@ -252,6 +260,7 @@ Any self-contained HTML map can be used — set `mapURL` to its path under `stat
   wrappedEnabled = true          # build the yearly /wrapped/ pages (default: true)
   wrappedOwner = "Ada"           # name on the wrapped pages, as "Ada’s 2025 in books" (default: "My")
   wrappedTopAuthors = 5          # authors listed on the wrapped pages (default: 5)
+  wrappedCoverDiversity = ["country", "author", "type", "genre"]
   logURL = "/reading_log.html"   # where the log is served, for links back from the wrapped pages (default: site home)
 ```
 

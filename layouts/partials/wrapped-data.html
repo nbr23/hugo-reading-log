@@ -4,6 +4,15 @@
 {{- $flags := partialCached "wrapped-flags.html" . -}}
 {{- $topN := site.Params.wrappedTopAuthors | default 5 -}}
 {{- $totalCountries := site.Params.totalCountries | default 195 -}}
+{{- $coverDiversity := slice "country" "author" "type" "genre" -}}
+{{- if isset site.Params "wrappedcoverdiversity" -}}
+  {{- $configured := site.Params.wrappedCoverDiversity -}}
+  {{- if and (reflect.IsSlice $configured) (not (complement $coverDiversity $configured)) -}}
+    {{- $coverDiversity = uniq $configured -}}
+  {{- else -}}
+    {{- errorf "wrappedCoverDiversity must be a list containing only country, author, type, or genre. Got %v" $configured -}}
+  {{- end -}}
+{{- end -}}
 {{- $knownAuthors := dict -}}
 {{- $knownCountries := dict -}}
 {{- range index $data "Previously…" -}}
@@ -157,14 +166,18 @@
   {{- range seq 5 -}}
     {{- if not $ranked }}{{ break }}{{ end -}}
     {{- $pick := index $ranked 0 -}}
-    {{- if $highlights -}}
+    {{- if and $highlights $coverDiversity -}}
       {{- $bestDiversity := -1 -}}
       {{- range where $ranked "rating" $pick.rating -}}
         {{- $newCountry := gt (len (complement $featuredCountries .countries)) 0 -}}
         {{- $newAuthors := and (gt (len .authors) 0) (not (intersect .authors $featuredAuthors)) -}}
         {{- $newType := gt (len (complement $featuredTypes .types)) 0 -}}
         {{- $distinctTags := and (gt (len .tags) 0) (not (intersect .tags $featuredTags)) -}}
-        {{- $diversity := add (cond $newCountry 8 0) (cond $newAuthors 4 0) (cond $newType 2 0) (cond $distinctTags 1 0) -}}
+        {{- $matches := dict "country" $newCountry "author" $newAuthors "type" $newType "genre" $distinctTags -}}
+        {{- $diversity := 0 -}}
+        {{- range $coverDiversity -}}
+          {{- $diversity = add (mul $diversity 2) (cond (index $matches .) 1 0) -}}
+        {{- end -}}
         {{- if gt $diversity $bestDiversity -}}
           {{- $pick = . -}}
           {{- $bestDiversity = $diversity -}}
