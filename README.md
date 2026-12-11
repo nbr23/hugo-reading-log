@@ -166,13 +166,13 @@ A bare year fragment such as `#2024` filters to that year.
 
 Every year key with at least one visible book gets a shareable recap page at `/wrapped/<year>/`,
 plus an index of all years at `/wrapped/`. Each page is a scroll-through of full-screen slides:
-books and pages, top and new authors, countries (new ones highlighted, with all-time
+books and their covers, pages, top and new authors, countries (new ones highlighted, with all-time
 coverage), genres, publication years, a comparison with the previous year, a reading persona,
-the whole shelf of covers, and a share section. Arrow keys, Page Up/Down and Space step
+and a share section. Arrow keys, Page Up/Down and Space step
 between slides. Stats link back into the log with the shareable-link filters below. "New"
-follows the Stats tab: authors and countries from "Previously…" count as already known. When a
-number is incomplete (the current year, books without `pages`, authors without a known
-country) the page says so.
+follows the Stats tab: authors and countries from "Previously…" count as already known. Page totals
+estimate missing counts using the year's mean page count, or 300 pages when the year has no
+recorded counts.
 
 The persona is the year's most distinctive trait, each measured against a threshold: one
 author's share of the books (Loyalist), first-time authors (Explorer), countries

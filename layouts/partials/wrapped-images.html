@@ -1,20 +1,15 @@
 {{- $s := .summary -}}
 {{- $t := .tone -}}
-{{- $display := resources.Get "fonts/archivo-expanded-black.ttf" -}}
-{{- $bold := resources.Get "fonts/bricolage-grotesque-extrabold.ttf" -}}
-{{- $condensed := resources.Get "fonts/bricolage-grotesque-extrabold-condensed.ttf" -}}
-{{- $medium := resources.Get "fonts/bricolage-grotesque-medium.ttf" -}}
+{{- $display := resources.Get "fonts/inter-black.ttf" -}}
+{{- $bold := resources.Get "fonts/inter-bold.ttf" -}}
+{{- $medium := resources.Get "fonts/inter-medium.ttf" -}}
 {{- $mask := resources.Get "wrapped/circle.png" -}}
 {{- $name := .name -}}
 {{- $tiles := sort $s.books "order" "desc" -}}
 
 {{- $stats := slice (dict "value" (lang.FormatNumber 0 $s.count) "label" (cond (eq $s.count 1) "book" "books")) -}}
-{{- if $s.pagesKnown -}}
-  {{- $stats = $stats | append (dict "value" (lang.FormatNumber 0 $s.pages) "label" "pages") -}}
-{{- else -}}
-  {{- $stats = $stats | append (dict "value" (lang.FormatNumber 0 (len $s.newCountries)) "label" "new countries") -}}
-{{- end -}}
 {{- $stats = $stats | append
+  (dict "value" (lang.FormatNumber 0 $s.pages) "label" (cond (gt $s.pagesMissing 0) "pages (est.)" "pages"))
   (dict "value" (lang.FormatNumber 0 $s.authorCount) "label" (cond (eq $s.authorCount 1) "author" "authors"))
   (dict "value" (lang.FormatNumber 0 (len $s.newAuthors)) "label" (cond (eq (len $s.newAuthors) 1) "new author" "new authors"))
   (dict "value" (lang.FormatNumber 0 $s.countryCount) "label" (cond (eq $s.countryCount 1) "country" "countries"))
@@ -40,7 +35,7 @@
   {{- $f = $f | append (images.Text $stat.value (dict "font" $display "size" 82 "x" $x "y" $y "color" $t.fg)) -}}
   {{- $f = $f | append (images.Text $stat.label (dict "font" $medium "size" 36 "x" (add $x 2) "y" (add $y 90) "color" $t.sub)) -}}
 {{- end -}}
-{{- $f = $f | append (images.Text (delimit .lines "\n") (dict "font" $condensed "size" 52 "x" 72 "y" 966 "color" $t.sub "linespacing" 4)) -}}
+{{- $f = $f | append (images.Text (delimit .lines "\n") (dict "font" $bold "size" 44 "x" 72 "y" 966 "color" $t.sub "linespacing" 4)) -}}
 {{- $f = $f | append (partial "wrapped-mosaic.html" (dict "books" $tiles "x" 72 "y" 1112 "w" 936 "h" 140 "empty" (printf "%s26" $t.sub))) -}}
 {{- $f = $f | append (images.Text "Reading Wrapped" (dict "font" $bold "size" 34 "x" 72 "y" 1296 "aligny" "center" "color" $t.sub)) -}}
 {{- $f = $f | append (images.Text .url (dict "font" $medium "size" 28 "x" 1008 "y" 1296 "alignx" "right" "aligny" "center" "color" $t.sub)) -}}
@@ -61,7 +56,7 @@
 {{- $f = $f | append (images.Text ($name | default "Reading Wrapped") (dict "font" $bold "size" 36 "x" $textX "y" 46 "color" $t.sub)) -}}
 {{- $f = $f | append (images.Text .host (dict "font" $medium "size" 24 "x" $textX "y" 92 "color" $t.sub)) -}}
 {{- $f = $f | append (images.Text $s.year (dict "font" $display "size" 176 "x" 50 "y" 128 "color" $t.fg)) -}}
-{{- $f = $f | append (images.Text (index .lines 0) (dict "font" $condensed "size" 36 "x" 58 "y" 340 "color" $t.sub)) -}}
+{{- $f = $f | append (images.Text (index .lines 0) (dict "font" $bold "size" 34 "x" 58 "y" 340 "color" $t.sub)) -}}
 {{- range $i, $stat := slice (index $stats 0) (index $stats 1) (index $stats 2) (index $stats 4) -}}
   {{- $x := cond (eq (mod $i 2) 0) 690 950 -}}
   {{- $y := add 56 (mul (div $i 2) 140) -}}
@@ -73,6 +68,6 @@
 {{- $og = $og.Process "jpg q90" | resources.Copy (printf "%sog.jpg" .base) -}}
 
 {{- $alt := printf "%s: %s books, %s authors, %d countries." .title (lang.FormatNumber 0 $s.count) (lang.FormatNumber 0 $s.authorCount) $s.countryCount -}}
-{{- if $s.pagesKnown }}{{ $alt = printf "%s %s pages." $alt (lang.FormatNumber 0 $s.pages) }}{{ end -}}
+{{- $alt = printf "%s %s%s pages." $alt (cond (gt $s.pagesMissing 0) "About " "") (lang.FormatNumber 0 $s.pages) -}}
 {{- $alt = printf "%s %s" $alt (delimit .lines " ") -}}
 {{- return dict "story" $story "preview" $preview "og" $og "alt" $alt -}}

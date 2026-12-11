@@ -40,7 +40,7 @@
   {{- $typeCounts := dict -}}
   {{- $tagCounts := dict -}}
   {{- $decadeCounts := dict -}}
-  {{- $pages := 0 -}}
+  {{- $knownPages := 0 -}}
   {{- $published := slice -}}
   {{- $order := 0 -}}
   {{- range index $data $year -}}
@@ -80,7 +80,7 @@
       {{- $decadeCounts = merge $decadeCounts (dict $decade (add (index $decadeCounts $decade | default 0) 1)) -}}
     {{- end -}}
     {{- $bookPages := int (.pages | default 0) -}}
-    {{- $pages = add $pages $bookPages -}}
+    {{- if gt $bookPages 0 }}{{ $knownPages = add $knownPages $bookPages }}{{ end -}}
     {{- $rating := int (.rating | default 0) -}}
     {{- $books = $books | append (dict
       "title" $title
@@ -126,6 +126,10 @@
   {{- $decades = sort (sort $decades "key" "desc") "count" "desc" -}}
 
   {{- $paged := where $books "pages" ">" 0 -}}
+  {{- $averagePages := 300 -}}
+  {{- with $paged }}{{ $averagePages = int (math.Round (div (float $knownPages) (len .))) }}{{ end -}}
+  {{- $pagesMissing := sub $count (len $paged) -}}
+  {{- $pages := add $knownPages (mul $pagesMissing $averagePages) -}}
   {{- $byPages := sort $paged "pages" "desc" -}}
   {{- $dated := where $books "published" ">" 0 -}}
   {{- $byPublished := sort (sort $dated "order" "asc") "published" "asc" -}}
@@ -201,6 +205,8 @@
     "count" $count
     "pages" $pages
     "pagesKnown" (len $paged)
+    "pagesMissing" $pagesMissing
+    "averagePages" $averagePages
     "longest" $longest
     "shortest" $shortest
     "booksEvery" (div (float $days) $count)
@@ -228,6 +234,6 @@
     "previous" $previous
   -}}
   {{- $result = merge $result (dict $year $summary) -}}
-  {{- $prev = dict "year" $year "count" $count "pages" $pages "pagesKnown" (len $paged) "authorCount" (len $authorList) "countryCount" (len $countryList) -}}
+  {{- $prev = dict "year" $year "count" $count "pages" $pages "pagesMissing" $pagesMissing "authorCount" (len $authorList) "countryCount" (len $countryList) -}}
 {{- end -}}
 {{- return $result -}}

@@ -1,0 +1,13 @@
+{{- $book := .book -}}
+<div class="callout book-callout">
+  {{- with $book.cover }}
+    {{- with partialCached "wrapped-web-cover.html" (dict "url" . "base" $.base "size" "300x450") . $.base "300x450" }}
+  <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="lazy" />
+    {{- end }}
+  {{- end }}
+  <div>
+    <p class="callout-label">{{ .label }}</p>
+    <p class="callout-title">{{ $book.title }}</p>
+    <p class="callout-meta">{{ delimit (slice $book.byline (.detail | default "") | complement (slice "")) " · " }}</p>
+  </div>
+</div>

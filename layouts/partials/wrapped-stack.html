@@ -1,0 +1,17 @@
+{{- $stack := div (float .pages) 200 -}}
+{{- $baguette := 50.0 -}}
+{{- $bread := resources.Get "wrapped/baguette.webp" | resources.Copy (printf "%sbaguette.webp" .base) -}}
+{{- $scale := math.Max $stack $baguette -}}
+{{- $ratio := div $stack $baguette -}}
+{{- $stackText := lang.FormatNumber (cond (lt $stack 10) 1 0) $stack | strings.TrimSuffix ".0" -}}
+<figure class="stack-comparison reveal" style="--i: 4">
+  <div class="stack-row">
+    <p>Paper stack <strong>About {{ $stackText }} cm</strong></p>
+    <div class="stack-track" aria-hidden="true"><span class="stack-paper" style="--length: {{ mul 100.0 (div $stack $scale) }}%"></span></div>
+  </div>
+  <div class="stack-row">
+    <p>Baguette <strong>{{ $baguette }} cm</strong></p>
+    <img class="stack-bread" src="{{ $bread.RelPermalink }}" width="{{ $bread.Width }}" height="{{ $bread.Height }}" alt="" loading="lazy" style="--length: {{ mul 100.0 (div $baguette $scale) }}%" />
+  </div>
+  <figcaption>About {{ lang.FormatNumber (cond (lt $ratio 0.1) 2 1) $ratio | strings.TrimSuffix ".0" }} baguette{{ if ne (math.Round (mul 10 $ratio)) 10.0 }}s{{ end }} long.</figcaption>
+</figure>

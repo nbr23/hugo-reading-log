@@ -6,16 +6,9 @@
   <script>document.documentElement.classList.add("js")</script>
   {{- block "head" . }}{{ end }}
   {{- $base := strings.TrimPrefix site.Home.RelPermalink .CurrentSection.RelPermalink }}
+  {{- $font := resources.Get "fonts/inter-variable.woff2" | resources.Copy (printf "%sfonts/inter-variable.woff2" $base) }}
   <style>
-  {{- range slice
-    (dict "family" "Bricolage Grotesque" "file" "bricolage-grotesque-medium" "weight" 500 "stretch" "100%")
-    (dict "family" "Bricolage Grotesque" "file" "bricolage-grotesque-extrabold" "weight" 800 "stretch" "100%")
-    (dict "family" "Bricolage Grotesque" "file" "bricolage-grotesque-extrabold-condensed" "weight" 800 "stretch" "75%")
-    (dict "family" "Archivo Expanded" "file" "archivo-expanded-black" "weight" 900 "stretch" "100%")
-  }}
-    {{- $font := resources.Get (printf "fonts/%s.woff2" .file) | resources.Copy (printf "%sfonts/%s.woff2" $base .file) }}
-  @font-face { font-family: "{{ .family }}"; src: url("{{ $font.RelPermalink }}") format("woff2"); font-weight: {{ .weight }}; font-stretch: {{ .stretch }}; font-display: swap; }
-  {{- end }}
+  @font-face { font-family: Inter; src: url("{{ $font.RelPermalink }}") format("woff2"); font-weight: 100 900; font-display: swap; }
   </style>
   {{- $css := resources.Get "css/wrapped.css" }}
   <style>{{ $css.Content | safeCSS }}</style>

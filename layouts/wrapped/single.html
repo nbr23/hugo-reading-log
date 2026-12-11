@@ -50,51 +50,55 @@
 
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Books">
     {{- $n = add $n 1 }}
-    <div class="slide-body">
-      <p class="eyebrow reveal">{{ $year }}{{ if $s.current }}, so far{{ end }}</p>
-      <p class="mega reveal" style="--i: 1"><span data-count="{{ $s.count }}">{{ lang.FormatNumber 0 $s.count }}</span></p>
-      <p class="mega-label reveal" style="--i: 2">book{{ if ne $s.count 1 }}s{{ end }} read</p>
-      <p class="fact reveal" style="--i: 3">
-        {{- if ge $s.booksEvery 1.0 }}One every {{ lang.FormatNumber 1 $s.booksEvery | strings.TrimSuffix ".0" }} days.{{ else }}More than one a day.{{ end -}}
-      </p>
-      {{- with $s.previous }}
-        {{- $diff := sub $s.count .count }}
-      <p class="delta reveal" style="--i: 4">{{ if gt $diff 0 }}{{ $diff }} more than in {{ .year }}{{ else if lt $diff 0 }}{{ sub 0 $diff }} fewer than in {{ .year }}{{ else }}Same as in {{ .year }}{{ end }}</p>
-      {{- end }}
+    <div class="slide-body books-layout">
+      <div>
+        <p class="eyebrow reveal">{{ $year }}{{ if $s.current }}, so far{{ end }}</p>
+        <p class="mega reveal" style="--i: 1"><span data-count="{{ $s.count }}">{{ lang.FormatNumber 0 $s.count }}</span></p>
+        <p class="mega-label reveal" style="--i: 2">book{{ if ne $s.count 1 }}s{{ end }} read</p>
+        <p class="fact reveal" style="--i: 3">
+          {{- if ge $s.booksEvery 1.0 }}One every {{ lang.FormatNumber 1 $s.booksEvery | strings.TrimSuffix ".0" }} days.{{ else }}More than one a day.{{ end -}}
+        </p>
+        {{- with $s.previous }}
+          {{- $diff := sub $s.count .count }}
+        <p class="delta reveal" style="--i: 4">{{ if gt $diff 0 }}{{ $diff }} more than in {{ .year }}{{ else if lt $diff 0 }}{{ sub 0 $diff }} fewer than in {{ .year }}{{ else }}Same as in {{ .year }}{{ end }}</p>
+        {{- end }}
+      </div>
+      <ol class="wall reveal" style="--i: 4" aria-label="All books">
+        {{- range sort $s.books "order" "desc" }}
+        <li class="wall-item">
+          {{- $img := "" }}
+          {{- with .cover }}{{ $img = partialCached "wrapped-web-cover.html" (dict "url" . "base" $base "size" "300x450") . $base "300x450" }}{{ end }}
+          {{- if $img }}
+          <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ .title }}{{ with .byline }} by {{ . }}{{ end }}" loading="lazy" />
+          {{- else }}
+          <div class="wall-tile"><span class="wall-title">{{ .title }}</span><span class="wall-by">{{ .byline }}</span></div>
+          {{- end }}
+        </li>
+        {{- end }}
+      </ol>
     </div>
   </section>
 
-  {{- if $s.pagesKnown }}
-  {{- $stackMM := div (float $s.pages) 20 }}
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Pages">
     {{- $n = add $n 1 }}
     <div class="slide-body">
-      <p class="eyebrow reveal">Page count</p>
-      <p class="mega reveal" style="--i: 1"><span data-count="{{ $s.pages }}">{{ lang.FormatNumber 0 $s.pages }}</span></p>
+      <p class="mega pages-total reveal" style="--i: 1"><span data-count="{{ $s.pages }}">{{ lang.FormatNumber 0 $s.pages }}</span></p>
       <p class="mega-label reveal" style="--i: 2">pages turned</p>
-      <p class="fact reveal" style="--i: 3">About {{ lang.FormatNumber 0 (math.Round $s.pagesPerDay) }} a day. Stacked up, {{ if ge $stackMM 1000.0 }}{{ lang.FormatNumber 2 (div $stackMM 1000) }} metres{{ else }}{{ lang.FormatNumber 0 (div $stackMM 10) }} centimetres{{ end }} of paper.</p>
-      {{- if lt $s.pagesKnown $s.count }}
-      <p class="note reveal" style="--i: 4">Not counting {{ sub $s.count $s.pagesKnown }} book{{ if ne (sub $s.count $s.pagesKnown) 1 }}s{{ end }} without a page count.</p>
-      {{- end }}
-      <div class="duo reveal" style="--i: 5">
-        {{- with $s.longest }}
-        <div class="callout">
-          <p class="callout-label">Longest</p>
-          <p class="callout-title">{{ .title }}</p>
-          <p class="callout-meta">{{ .byline }} · {{ lang.FormatNumber 0 .pages }} pages</p>
-        </div>
-        {{- end }}
-        {{- with $s.shortest }}
-        <div class="callout">
-          <p class="callout-label">Shortest</p>
-          <p class="callout-title">{{ .title }}</p>
-          <p class="callout-meta">{{ .byline }} · {{ lang.FormatNumber 0 .pages }} pages</p>
+      <p class="fact reveal" style="--i: 3">About {{ lang.FormatNumber 0 (math.Round $s.pagesPerDay) }} a day.</p>
+      <div class="pages-layout">
+        {{- partial "wrapped-stack.html" (dict "pages" $s.pages "base" $base) }}
+        {{- if $s.longest }}
+        <div class="page-records reveal" style="--i: 5">
+          {{- range $record := slice (dict "label" "Longest" "book" $s.longest) (dict "label" "Shortest" "book" $s.shortest) }}
+            {{- with $record.book }}
+              {{- partial "wrapped-book-callout.html" (dict "label" $record.label "book" . "detail" (printf "%s pages" (lang.FormatNumber 0 .pages)) "base" $base) }}
+            {{- end }}
+          {{- end }}
         </div>
         {{- end }}
       </div>
     </div>
   </section>
-  {{- end }}
 
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Authors">
     {{- $n = add $n 1 }}
@@ -201,11 +205,7 @@
       <p class="mega-label reveal" style="--i: 2">between the oldest and newest book</p>
       <div class="duo reveal" style="--i: 3">
         {{- range slice (dict "label" "Oldest" "book" $s.oldest) (dict "label" "Newest" "book" $s.newest) }}
-        <div class="callout">
-          <p class="callout-label">{{ .label }} · {{ .book.published }}</p>
-          <p class="callout-title">{{ .book.title }}</p>
-          <p class="callout-meta">{{ .book.byline }}</p>
-        </div>
+          {{- partial "wrapped-book-callout.html" (dict "label" (printf "%s · %d" .label .book.published) "book" .book "base" $base) }}
         {{- end }}
       </div>
       <p class="fact reveal" style="--i: 4">Half of them came out in {{ $s.medianPublished }} or later.{{ with $s.fresh }} {{ . }} {{ if eq . 1 }}was{{ else }}were{{ end }} published in {{ $year }}.{{ end }}</p>
@@ -221,10 +221,12 @@
 
   {{- with $s.previous }}
   {{- $prev := . }}
-  {{- $rows := slice (dict "label" "Books" "before" $prev.count "after" $s.count) }}
-  {{- $pagesShown := and $prev.pagesKnown $s.pagesKnown }}
-  {{- if $pagesShown }}{{ $rows = $rows | append (dict "label" "Pages" "before" $prev.pages "after" $s.pages) }}{{ end }}
-  {{- $rows = $rows | append (dict "label" "Authors" "before" $prev.authorCount "after" $s.authorCount) (dict "label" "Countries" "before" $prev.countryCount "after" $s.countryCount) }}
+  {{- $rows := slice
+    (dict "label" "Books" "before" $prev.count "after" $s.count)
+    (dict "label" (cond (or (gt $prev.pagesMissing 0) (gt $s.pagesMissing 0)) "Pages (est.)" "Pages") "before" $prev.pages "after" $s.pages)
+    (dict "label" "Authors" "before" $prev.authorCount "after" $s.authorCount)
+    (dict "label" "Countries" "before" $prev.countryCount "after" $s.countryCount)
+  }}
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-labelledby="wrapped-versus-title">
     {{- $n = add $n 1 }}
     <div class="slide-body">
@@ -243,9 +245,6 @@
         {{- end }}
         </tbody>
       </table>
-      {{- if and $pagesShown (or (lt $prev.pagesKnown $prev.count) (lt $s.pagesKnown $s.count)) }}
-      <p class="note reveal" style="--i: 2">Page totals leave out books without a page count.</p>
-      {{- end }}
     </div>
   </section>
   {{- end }}
@@ -256,25 +255,6 @@
       <p class="eyebrow reveal">Reading persona</p>
       <h2 class="persona reveal" id="wrapped-persona-title" style="--i: 1">{{ $w.persona.title }}</h2>
       <p class="fact reveal" style="--i: 2">{{ $w.persona.detail }}</p>
-    </div>
-  </section>
-
-  <section class="slide slide-shelf" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="All books">
-    <div class="slide-body">
-      <p class="eyebrow reveal">The whole shelf</p>
-      <ol class="wall">
-        {{- range $i, $book := sort $s.books "order" "desc" }}
-        <li class="wall-item reveal" style="--i: {{ math.Min $i 12 }}">
-          {{- $img := "" }}
-          {{- with $book.cover }}{{ $img = partial "wrapped-web-cover.html" (dict "url" . "base" $base "size" "300x450") }}{{ end }}
-          {{- with $img }}
-          <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $book.title }} by {{ $book.byline }}" loading="lazy" />
-          {{- else }}
-          <div class="wall-tile"><span class="wall-title">{{ $book.title }}</span><span class="wall-by">{{ $book.byline }}</span></div>
-          {{- end }}
-        </li>
-        {{- end }}
-      </ol>
     </div>
   </section>
 

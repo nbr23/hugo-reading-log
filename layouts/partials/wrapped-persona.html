@@ -25,7 +25,7 @@
   {{- $candidates = $candidates | append (dict "title" (printf "The %s Specialist" (title $top.name)) "detail" (printf "%s in %d of %d books." (strings.FirstUpper $top.name) $top.count $s.count) "score" (div (div (float $top.count) $s.count) 0.33)) -}}
 {{- end -}}
 {{- if ge (mul $s.pagesKnown 2) $s.count -}}
-  {{- $avg := math.Round (div (float $s.pages) $s.pagesKnown) -}}
+  {{- $avg := $s.averagePages -}}
   {{- $candidates = $candidates | append (dict "title" "The Marathoner" "detail" (printf "%s pages per book on average." (lang.FormatNumber 0 $avg)) "score" (div $avg 380)) -}}
 {{- end -}}
 {{- $candidates = $candidates | append (dict "title" "The Bookworm" "detail" (printf "A book every %s days." (lang.FormatNumber 1 $s.booksEvery)) "score" (div 10.0 $s.booksEvery)) -}}

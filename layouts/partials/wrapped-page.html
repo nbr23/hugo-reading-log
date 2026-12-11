@@ -37,7 +37,7 @@
 ) -}}
 
 {{- $parts := slice (printf "%s book%s" (lang.FormatNumber 0 $summary.count) (cond (eq $summary.count 1) "" "s")) -}}
-{{- if $summary.pagesKnown }}{{ $parts = $parts | append (printf "%s pages" (lang.FormatNumber 0 $summary.pages)) }}{{ end -}}
+{{- $parts = $parts | append (printf "%s%s pages" (cond (gt $summary.pagesMissing 0) "about " "") (lang.FormatNumber 0 $summary.pages)) -}}
 {{- $parts = $parts | append (printf "%d author%s" $summary.authorCount (cond (eq $summary.authorCount 1) "" "s")) -}}
 {{- $parts = $parts | append (printf "%d countr%s" $summary.countryCount (cond (eq $summary.countryCount 1) "y" "ies")) -}}
 {{- with $summary.newAuthors }}{{ $parts = $parts | append (printf "%d new author%s" (len .) (cond (eq (len .) 1) "" "s")) }}{{ end -}}
