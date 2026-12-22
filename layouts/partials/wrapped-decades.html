@@ -1,0 +1,41 @@
+{{- $cutoff := int (site.Params.statsDecadeCutoff | default 1950) -}}
+{{- $buckets := dict -}}
+{{- range sort (sort (where .books "published" ">" 0) "order" "asc") "published" "desc" -}}
+  {{- $key := partial "decade.html" .published -}}
+  {{- $buckets = merge $buckets (dict $key ((index $buckets $key | default slice) | append (slice .))) -}}
+{{- end -}}
+{{- $columns := slice -}}
+{{- $from := $cutoff -}}
+{{- with index $buckets (printf "before-%d" $cutoff) -}}
+  {{- $columns = $columns | append (dict "key" (printf "before-%d" $cutoff) "label" "Earlier" "books" .) -}}
+{{- else -}}
+  {{- $from = mul (div $.oldest 10) 10 -}}
+{{- end -}}
+{{- if ge $.newest $cutoff -}}
+  {{- range seq $from 10 (mul (div $.newest 10) 10) -}}
+    {{- $key := printf "%d" . -}}
+    {{- $columns = $columns | append (dict "key" $key "label" (printf "%ds" .) "books" (index $buckets $key | default slice)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $max := 1 -}}
+{{- range $columns }}{{ $max = math.Max $max (len .books) }}{{ end -}}
+<div class="decades-box"><ol class="decades" style="--cols: {{ len $columns }}; --max: {{ int $max }}">
+{{- range $c, $column := $columns }}
+  {{- $n := len .books }}
+  <li class="decade reveal" style="--i: {{ add $c 2 }}">
+    {{- if $n }}
+    <a href="{{ printf "%s#%s" $.log (querify "year" $.year "decade" .key) }}" aria-label="{{ if eq .label "Earlier" }}Before {{ $cutoff }}{{ else }}{{ .label }}{{ end }}: {{ $n }} book{{ if ne $n 1 }}s{{ end }}">
+      <span class="decade-count">{{ $n }}</span>
+      <span class="decade-covers" style="--n: {{ $n }}">
+      {{- range $i, $book := .books }}
+        <span class="decade-cover" style="--at: {{ $i }}">{{ partial "wrapped-tile.html" (dict "book" $book "base" $.base "size" "120x180") }}</span>
+      {{- end }}
+      </span>
+      <span class="decade-label">{{ .label }}</span>
+    </a>
+    {{- else }}
+    <span class="decade-label">{{ .label }}</span>
+    {{- end }}
+  </li>
+{{- end }}
+</ol></div>

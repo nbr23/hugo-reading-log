@@ -30,7 +30,6 @@
   {{- $countries := dict -}}
   {{- $typeCounts := dict -}}
   {{- $tagCounts := dict -}}
-  {{- $decadeCounts := dict -}}
   {{- $pages := 0 -}}
   {{- $published := slice -}}
   {{- $order := 0 -}}
@@ -65,8 +64,6 @@
     {{- end -}}
     {{- with .published -}}
       {{- $published = $published | append (int .) -}}
-      {{- $decade := partial "decade.html" . -}}
-      {{- $decadeCounts = merge $decadeCounts (dict $decade (add (index $decadeCounts $decade | default 0) 1)) -}}
     {{- end -}}
     {{- $bookPages := int (.pages | default 0) -}}
     {{- $pages = add $pages $bookPages -}}
@@ -104,8 +101,10 @@
     {{- end -}}
   {{- end -}}
   {{- $rankedAuthors := slice -}}
-  {{- range $topAuthors -}}
-    {{- $rankedAuthors = $rankedAuthors | append (merge . (dict "rank" (add 1 (len (where $authorList "count" ">" .count))))) -}}
+  {{- range $author := $topAuthors -}}
+    {{- $theirs := slice -}}
+    {{- range $books }}{{ if in .authors $author.name }}{{ $theirs = $theirs | append . }}{{ end }}{{ end -}}
+    {{- $rankedAuthors = $rankedAuthors | append (merge $author (dict "rank" (add 1 (len (where $authorList "count" ">" $author.count))) "books" $theirs)) -}}
   {{- end -}}
 
   {{- $countryList := slice -}}
@@ -122,9 +121,6 @@
   {{- $tags := slice -}}
   {{- range $name, $n := $tagCounts }}{{ $tags = $tags | append (dict "name" $name "label" (partialCached "tag-label.html" $name $name) "count" $n) }}{{ end -}}
   {{- $tags = sort (sort $tags "name" "asc") "count" "desc" -}}
-  {{- $decades := slice -}}
-  {{- range $key, $n := $decadeCounts }}{{ $decades = $decades | append (dict "key" $key "count" $n) }}{{ end -}}
-  {{- $decades = sort (sort $decades "key" "desc") "count" "desc" -}}
 
   {{- $paged := where $books "pages" ">" 0 -}}
   {{- $byPages := sort $paged "pages" "desc" -}}
@@ -174,6 +170,20 @@
   {{- $highlights = $highlights | append $rest -}}
   {{- $previous := "" -}}
   {{- if and $prev (eq (int $prev.year) (sub $yearInt 1)) }}{{ $previous = $prev }}{{ end -}}
+  {{- $tagShifts := slice -}}
+  {{- with $previous -}}
+    {{- $before := . -}}
+    {{- range $name, $_ := merge $before.tagCounts $tagCounts -}}
+      {{- $was := index $before.tagCounts $name | default 0 -}}
+      {{- $is := index $tagCounts $name | default 0 -}}
+      {{- if ge (math.Max $was $is) 3 -}}
+        {{- $from := div (mul 100.0 $was) $before.count -}}
+        {{- $to := div (mul 100.0 $is) $count -}}
+        {{- $tagShifts = $tagShifts | append (dict "label" (partialCached "tag-label.html" $name $name) "from" (int (math.Round $from)) "to" (int (math.Round $to)) "change" (sub $to $from)) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $tagShifts = sort (sort $tagShifts "label" "asc") "change" "desc" -}}
+  {{- end -}}
 
   {{- $summary := dict
     "year" $year
@@ -201,7 +211,7 @@
     "types" $types
     "fiction" (index $typeCounts "fiction" | default 0)
     "tags" $tags
-    "decades" $decades
+    "tagShifts" $tagShifts
     "oldest" $oldest
     "newest" $newest
     "medianPublished" $median
@@ -210,6 +220,6 @@
     "previous" $previous
   -}}
   {{- $result = merge $result (dict $year $summary) -}}
-  {{- $prev = dict "year" $year "count" $count "pages" $pages "pagesKnown" (len $paged) "authorCount" (len $authorList) "countryCount" (len $countryList) -}}
+  {{- $prev = dict "year" $year "count" $count "pages" $pages "pagesKnown" (len $paged) "authorCount" (len $authorList) "countryCount" (len $countryList) "tagCounts" $tagCounts -}}
 {{- end -}}
 {{- return $result -}}

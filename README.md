@@ -166,10 +166,13 @@ A bare year fragment such as `#2024` filters to that year.
 
 Every year key with at least one visible book gets a shareable recap page at `/wrapped/<year>/`,
 plus an index of all years at `/wrapped/`. Each page is a scroll-through of full-screen slides:
-books and pages, top and new authors, countries (new ones highlighted, with all-time
-coverage), genres, publication years, a comparison with the previous year, a reading persona,
-the whole shelf of covers, and a share section. Arrow keys, Page Up/Down and Space step
-between slides. Stats link back into the log with the shareable-link filters below. "New"
+the year's covers falling into a pile, a stack of spines as thick as each book's `pages` and
+colored from its cover, top authors with their books, new authors, a world map (new countries
+highlighted, with all-time coverage), genres with the biggest rise and drop since the previous
+year, covers lined up by publication decade, every year's book count side by side, a reading
+persona with its emblem and runners-up, the whole shelf of covers, and a share section. The
+contour lines behind the slides are different every year. Arrow keys, Page Up/Down and Space step
+between slides, and nothing moves for visitors who prefer reduced motion. Stats link back into the log with the shareable-link filters below. "New"
 follows the Stats tab: authors and countries from "Previously…" count as already known. When a
 number is incomplete (the current year, books without `pages`, authors without a known
 country) the page says so.
@@ -210,6 +213,12 @@ share-image color, picked by year; the remaining tones color the slides in order
 
 Tags and types are shown with spaces instead of hyphens. Exceptions, such as `sci-fi`, live in the
 theme's `data/tag_labels.yaml`; add your own in a file of the same name in your site's `data/`.
+
+The map is drawn from `data/world_shapes.json`, keyed by the country names in
+`authors_cache.json`, over `assets/wrapped/world.svg`. Both come from
+[Natural Earth](https://www.naturalearthdata.com/) (public domain) through
+[world-atlas](https://github.com/topojson/world-atlas); countries too small to draw at that scale
+are dots.
 
 The URL follows the `wrapped` section, so it can be changed with Hugo's
 `[permalinks.page] wrapped = "..."`. Set `wrappedEnabled = false` to skip the pages entirely.

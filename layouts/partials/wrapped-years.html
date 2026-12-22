@@ -1,0 +1,19 @@
+{{- $years := slice -}}
+{{- $max := 1 -}}
+{{- range $year, $summary := .summaries -}}
+  {{- $years = $years | append (dict "year" $year "count" $summary.count) -}}
+  {{- $max = math.Max $max $summary.count -}}
+{{- end -}}
+{{- $short := gt (len $years) 10 -}}
+<ol class="history">
+{{- range $i, $entry := sort $years "year" "asc" }}
+  <li class="history-year{{ if eq .year $.year }} is-now{{ end }}" style="--i: {{ $i }}; --pct: {{ printf "%.4f" (div (float .count) $max) }}">
+    {{- range where $.pages "Params.year" .year }}
+    <a href="{{ .RelPermalink }}"{{ if eq $entry.year $.year }} aria-current="page"{{ end }} aria-label="{{ $entry.year }}: {{ $entry.count }} book{{ if ne $entry.count 1 }}s{{ end }}">
+      <span class="history-plot"><span class="history-count">{{ $entry.count }}</span><span class="history-bar"></span></span>
+      <span class="history-label">{{ if $short }}’{{ substr $entry.year 2 }}{{ else }}{{ $entry.year }}{{ end }}</span>
+    </a>
+    {{- end }}
+  </li>
+{{- end }}
+</ol>

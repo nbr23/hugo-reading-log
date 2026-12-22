@@ -1,0 +1,7 @@
+{{- $img := "" -}}
+{{- with .book.cover }}{{ $img = partial "wrapped-web-cover.html" (dict "url" . "base" $.base "size" $.size) }}{{ end -}}
+{{- with $img -}}
+<img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" {{ if $.eager }}fetchpriority="low"{{ else }}loading="lazy"{{ end }} />
+{{- else -}}
+<span class="tile-blank"></span>
+{{- end -}}

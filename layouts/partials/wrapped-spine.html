@@ -1,0 +1,17 @@
+{{- $spine := dict "bg" "#e9dfcc" "ink" "#000000" -}}
+{{- with . -}}
+  {{- with partialCached "wrapped-cover.html" . . -}}
+    {{- $colors := (.Resize "60x").Colors -}}
+    {{- $pick := index $colors 0 -}}
+    {{- $best := 0 -}}
+    {{- range first 4 $colors -}}
+      {{- $r := int (printf "0x%s" (substr .ColorHex 1 2)) -}}
+      {{- $g := int (printf "0x%s" (substr .ColorHex 3 2)) -}}
+      {{- $b := int (printf "0x%s" (substr .ColorHex 5 2)) -}}
+      {{- $chroma := sub (math.Max $r $g $b) (math.Min $r $g $b) -}}
+      {{- if gt $chroma (add $best 40) }}{{ $pick = . }}{{ $best = $chroma }}{{ end -}}
+    {{- end -}}
+    {{- $spine = dict "bg" $pick.ColorHex "ink" (cond (gt $pick.Luminance 0.179) "#000000" "#ffffff") -}}
+  {{- end -}}
+{{- end -}}
+{{- return $spine -}}

@@ -1,0 +1,29 @@
+{{- $seed := float . -}}
+{{- $turn := mul 2 math.Pi -}}
+{{- $steps := 36 -}}
+{{- $rings := 13 -}}
+{{- $phases := slice -}}
+{{- range seq 4 -}}
+  {{- $p := mul $seed . 0.618034 -}}
+  {{- $phases = $phases | append (mul $turn (sub $p (math.Floor $p))) -}}
+{{- end -}}
+<svg class="contour-defs" width="0" height="0" aria-hidden="true"><g id="contours">
+{{- range $ring := seq $rings -}}
+  {{- $drift := mul 9.0 (sub $rings $ring) -}}
+  {{- $points := slice -}}
+  {{- range seq $steps -}}
+    {{- $a := div (mul $turn .) $steps -}}
+    {{- $bend := add 1 (mul 0.17 (math.Sin (add (mul 2 $a) (index $phases 0) (mul 0.1 $ring)))) (mul 0.1 (math.Sin (add (mul 3 $a) (index $phases 1) (mul 0.13 $ring)))) (mul 0.045 (math.Sin (add (mul 5 $a) (index $phases 2)))) -}}
+    {{- $r := mul 42 $ring $bend -}}
+    {{- $points = $points | append (dict "x" (add (mul $r (math.Cos $a)) (mul $drift (math.Cos (index $phases 3)))) "y" (add (mul $r (math.Sin $a)) (mul $drift (math.Sin (index $phases 3))))) -}}
+  {{- end -}}
+  {{- $last := index $points (sub $steps 1) -}}
+  {{- $first := index $points 0 -}}
+  {{- $d := printf "M%.0f %.0f" (div (add $last.x $first.x) 2) (div (add $last.y $first.y) 2) -}}
+  {{- range $i, $p := $points -}}
+    {{- $next := index $points (mod (add $i 1) $steps) -}}
+    {{- $d = printf "%sQ%.0f %.0f %.0f %.0f" $d $p.x $p.y (div (add $p.x $next.x) 2) (div (add $p.y $next.y) 2) -}}
+  {{- end -}}
+  <path pathLength="1" d="{{ $d }}Z"/>
+{{- end -}}
+</g></svg>

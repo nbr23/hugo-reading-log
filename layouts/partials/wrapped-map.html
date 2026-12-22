@@ -1,0 +1,13 @@
+{{- $world := hugo.Data.world_shapes -}}
+{{- $land := resources.Get "wrapped/world.svg" | resources.Copy (printf "%sworld.svg" .base) -}}
+<div class="map reveal" style="{{ printf "--i: 2; --ratio: %v / %v; --land: url(%s)" $world.width $world.height $land.RelPermalink | safeCSS }}" aria-hidden="true">
+  <div class="map-land"></div>
+  <svg viewBox="0 0 {{ $world.width }} {{ $world.height }}">
+  {{- range $i, $country := sort (sort .countries "name" "asc") "new" "asc" }}
+    {{- with index $world.countries $country.name }}
+    <path class="map-country{{ if $country.new }} is-new{{ end }}" style="--i: {{ $i }}" d="{{ .d }}"/>
+      {{- if $country.new }}<circle class="map-ping" style="--i: {{ $i }}" cx="{{ .x }}" cy="{{ .y }}" r="26"/>{{ end }}
+    {{- end }}
+  {{- end }}
+  </svg>
+</div>
