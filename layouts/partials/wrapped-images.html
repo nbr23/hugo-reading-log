@@ -1,9 +1,9 @@
 {{- $s := .summary -}}
 {{- $t := .tone -}}
-{{- $display := resources.Get "fonts/archivo-expanded-black.ttf" -}}
-{{- $bold := resources.Get "fonts/bricolage-grotesque-extrabold.ttf" -}}
-{{- $condensed := resources.Get "fonts/bricolage-grotesque-extrabold-condensed.ttf" -}}
-{{- $medium := resources.Get "fonts/bricolage-grotesque-medium.ttf" -}}
+{{- $display := resources.Get "fonts/mona-sans-expanded-black.ttf" -}}
+{{- $bold := resources.Get "fonts/mona-sans-extrabold.ttf" -}}
+{{- $condensed := resources.Get "fonts/mona-sans-condensed-extrabold.ttf" -}}
+{{- $medium := resources.Get "fonts/mona-sans-medium.ttf" -}}
 {{- $mask := resources.Get "wrapped/circle.png" -}}
 {{- $name := .name -}}
 {{- $tiles := sort $s.books "order" "desc" -}}
@@ -28,22 +28,22 @@
 {{- with $name -}}
   {{- $avatar := (partial "wrapped-rect.html" (dict "color" $t.sub "w" 112 "h" 112)).Filter (images.Mask $mask) -}}
   {{- $f = $f | append (images.Overlay $avatar 72 72) -}}
-  {{- $f = $f | append (images.Text (upper (substr . 0 1)) (dict "font" $bold "size" 60 "x" 128 "y" 124 "alignx" "center" "aligny" "center" "color" $t.bg)) -}}
+  {{- $f = $f | append (images.Text (upper (substr . 0 1)) (dict "font" $bold "size" 60 "x" 128 "y" 118 "alignx" "center" "aligny" "center" "color" $t.bg)) -}}
   {{- $textX = 212 -}}
 {{- end -}}
 {{- $f = $f | append (images.Text ($name | default "Reading Wrapped") (dict "font" $bold "size" 56 "x" $textX "y" 70 "color" $t.sub)) -}}
 {{- $f = $f | append (images.Text .host (dict "font" $medium "size" 36 "x" $textX "y" 140 "color" $t.sub)) -}}
-{{- $f = $f | append (images.Text $s.year (dict "font" $display "size" 292 "x" 58 "y" 196 "color" $t.fg)) -}}
+{{- $f = $f | append (images.Text $s.year (dict "font" $display "size" 316 "x" 69 "y" 114 "color" $t.fg)) -}}
 {{- range $i, $stat := $stats -}}
   {{- $x := cond (eq (mod $i 2) 0) 72 568 -}}
   {{- $y := add 488 (mul (div $i 2) 154) -}}
-  {{- $f = $f | append (images.Text $stat.value (dict "font" $display "size" 82 "x" $x "y" $y "color" $t.fg)) -}}
+  {{- $f = $f | append (images.Text $stat.value (dict "font" $display "size" 82 "x" $x "y" (sub $y 14) "color" $t.fg)) -}}
   {{- $f = $f | append (images.Text $stat.label (dict "font" $medium "size" 36 "x" (add $x 2) "y" (add $y 90) "color" $t.sub)) -}}
 {{- end -}}
-{{- $f = $f | append (images.Text (delimit .lines "\n") (dict "font" $condensed "size" 52 "x" 72 "y" 966 "color" $t.sub "linespacing" 4)) -}}
+{{- $f = $f | append (images.Text (delimit .lines "\n") (dict "font" $condensed "size" 52 "x" 72 "y" 954 "color" $t.sub "linespacing" 4)) -}}
 {{- $f = $f | append (partial "wrapped-mosaic.html" (dict "books" $tiles "x" 72 "y" 1112 "w" 936 "h" 140 "empty" (printf "%s26" $t.sub))) -}}
-{{- $f = $f | append (images.Text "Reading Wrapped" (dict "font" $bold "size" 34 "x" 72 "y" 1296 "aligny" "center" "color" $t.sub)) -}}
-{{- $f = $f | append (images.Text .url (dict "font" $medium "size" 28 "x" 1008 "y" 1296 "alignx" "right" "aligny" "center" "color" $t.sub)) -}}
+{{- $f = $f | append (images.Text "Reading Wrapped" (dict "font" $bold "size" 34 "x" 72 "y" 1290 "aligny" "center" "color" $t.sub)) -}}
+{{- $f = $f | append (images.Text .url (dict "font" $medium "size" 28 "x" 1008 "y" 1290 "alignx" "right" "aligny" "center" "color" $t.sub)) -}}
 {{- $card := (partial "wrapped-rect.html" (dict "color" $t.bg "w" $w "h" $h)).Filter $f -}}
 {{- $story := $card | resources.Copy (printf "%sstory.png" .base) -}}
 {{- $preview := $card.Process "resize 720x jpg q88" | resources.Copy (printf "%sstory-preview.jpg" .base) -}}
@@ -55,17 +55,17 @@
 {{- with $name -}}
   {{- $avatar := (partial "wrapped-rect.html" (dict "color" $t.sub "w" 72 "h" 72)).Filter (images.Mask $mask) -}}
   {{- $f = $f | append (images.Overlay $avatar 56 48) -}}
-  {{- $f = $f | append (images.Text (upper (substr . 0 1)) (dict "font" $bold "size" 38 "x" 92 "y" 82 "alignx" "center" "aligny" "center" "color" $t.bg)) -}}
+  {{- $f = $f | append (images.Text (upper (substr . 0 1)) (dict "font" $bold "size" 38 "x" 92 "y" 78 "alignx" "center" "aligny" "center" "color" $t.bg)) -}}
   {{- $textX = 146 -}}
 {{- end -}}
 {{- $f = $f | append (images.Text ($name | default "Reading Wrapped") (dict "font" $bold "size" 36 "x" $textX "y" 46 "color" $t.sub)) -}}
 {{- $f = $f | append (images.Text .host (dict "font" $medium "size" 24 "x" $textX "y" 92 "color" $t.sub)) -}}
-{{- $f = $f | append (images.Text $s.year (dict "font" $display "size" 176 "x" 50 "y" 128 "color" $t.fg)) -}}
+{{- $f = $f | append (images.Text $s.year (dict "font" $display "size" 190 "x" 54 "y" 91 "color" $t.fg)) -}}
 {{- $f = $f | append (images.Text (index .lines 0) (dict "font" $condensed "size" 36 "x" 58 "y" 340 "color" $t.sub)) -}}
 {{- range $i, $stat := slice (index $stats 0) (index $stats 1) (index $stats 2) (index $stats 4) -}}
-  {{- $x := cond (eq (mod $i 2) 0) 690 950 -}}
+  {{- $x := cond (eq (mod $i 2) 0) 670 930 -}}
   {{- $y := add 56 (mul (div $i 2) 140) -}}
-  {{- $f = $f | append (images.Text $stat.value (dict "font" $display "size" 54 "x" $x "y" $y "color" $t.fg)) -}}
+  {{- $f = $f | append (images.Text $stat.value (dict "font" $display "size" 54 "x" $x "y" (sub $y 9) "color" $t.fg)) -}}
   {{- $f = $f | append (images.Text $stat.label (dict "font" $medium "size" 26 "x" (add $x 2) "y" (add $y 64) "color" $t.sub)) -}}
 {{- end -}}
 {{- $f = $f | append (partial "wrapped-mosaic.html" (dict "books" $tiles "x" 56 "y" 420 "w" 1088 "h" 156 "empty" (printf "%s26" $t.sub))) -}}

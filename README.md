@@ -158,7 +158,7 @@ any view can be bookmarked or shared, e.g. `#view=stats&year=2024&author=Max+Bar
 | `year` | a year heading id (`2024`, `previously`); also sets the Stats scope |
 | `author` | an author name or alias; combines with `year` |
 | `country` | a country name; combines with `year` |
-| `type`, `tags`, `decade` | a type, tag or `data-decade` value |
+| `type`, `tags`, `decade` | a type, tag or `data-decade` value; combines with `year` |
 
 A bare year fragment such as `#2024` filters to that year.
 
@@ -205,7 +205,11 @@ cache persists, for example:
 Colors come from the flat tones in the theme's `data/wrapped_tones.yaml`; copy that file to
 your site's `data/` to override it. Each tone has a background `bg`, a display color `fg` for
 large text and a body-text color `sub`. Tones with `card: true` are candidates for a year's
-share-image color, picked by year; the remaining tones color the slides in order.
+share-image color, picked by year; the remaining tones color the slides in order. Small text uses
+`sub`, so keep it at 4.5:1 or more against `bg`.
+
+Tags and types are shown with spaces instead of hyphens. Exceptions, such as `sci-fi`, live in the
+theme's `data/tag_labels.yaml`; add your own in a file of the same name in your site's `data/`.
 
 The URL follows the `wrapped` section, so it can be changed with Hugo's
 `[permalinks.page] wrapped = "..."`. Set `wrappedEnabled = false` to skip the pages entirely.
@@ -251,7 +255,7 @@ Any self-contained HTML map can be used — set `mapURL` to its path under `stat
   coversEnabled = false          # show a book's cover when its title is clicked (default: false)
   wrappedEnabled = true          # build the yearly /wrapped/ pages (default: true)
   wrappedOwner = "Ada"           # name on the wrapped pages, as "Ada’s 2025 in books" (default: "My")
-  wrappedTopAuthors = 5          # authors listed on the wrapped pages (default: 5)
+  wrappedTopAuthors = 5          # most authors listed on the wrapped pages; a tie that won't fit is summed up instead (default: 5)
   logURL = "/reading_log.html"   # where the log is served, for links back from the wrapped pages (default: site home)
 ```
 

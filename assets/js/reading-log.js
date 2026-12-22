@@ -226,7 +226,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  function filterByTag(kind, value) {
+  function filterByTag(kind, value, year) {
     resetFilter();
     activeTag = { kind: kind, value: value };
     document.querySelector('.book-list').classList.add('meta-filter');
@@ -243,11 +243,15 @@ document.addEventListener('DOMContentLoaded', function() {
       t.classList.add('highlighted');
       t.setAttribute('aria-pressed', 'true');
     });
-    setStatsScope('all');
+    if (year) {
+      applyYearFilter(year);
+    } else {
+      setStatsScope('all');
+    }
     updateFilterState();
 
     var authors = [];
-    document.querySelectorAll('.book-list > ul > li:not(.filtered-out) .author').forEach(function(el) {
+    document.querySelectorAll('.book-list > ul:not(.filtered-out) > li:not(.filtered-out) .author').forEach(function(el) {
       mapAuthorNames(el.getAttribute('data-name')).forEach(function(name) {
         if (authors.indexOf(name) === -1) authors.push(name);
       });
@@ -722,7 +726,7 @@ document.addEventListener('DOMContentLoaded', function() {
       return params.has(kind) && tagExists(kind, params.get(kind));
     })[0];
     if (tagKind) {
-      filterByTag(tagKind, params.get(tagKind));
+      filterByTag(tagKind, params.get(tagKind), year);
     } else if (params.get('author')) {
       filterByAuthor(params.get('author'), false, year);
     } else if (params.get('country')) {

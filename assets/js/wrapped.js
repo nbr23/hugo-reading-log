@@ -45,8 +45,10 @@
   });
   var current = -1;
 
-  function currentIndex() {
-    var line = window.innerHeight * 0.4;
+  var topbar = document.querySelector('.topbar');
+  var tinted = null;
+
+  function slideAt(line) {
     var index = 0;
     slides.forEach(function(slide, i) {
       if (slide.getBoundingClientRect().top <= line) index = i;
@@ -54,13 +56,26 @@
     return index;
   }
 
+  function currentIndex() {
+    return slideAt(window.innerHeight * 0.4);
+  }
+
+  function tintTopbar() {
+    var line = topbar ? topbar.getBoundingClientRect().bottom : 0;
+    var under = slides[slideAt(line)];
+    if (under === tinted) return;
+    tinted = under;
+    var style = getComputedStyle(under);
+    document.documentElement.style.setProperty('--seg', style.getPropertyValue('--sub').trim());
+    document.documentElement.style.setProperty('--seg-bg', style.getPropertyValue('--bg').trim());
+  }
+
   function track() {
+    tintTopbar();
     var index = currentIndex();
     if (index === current) return;
     current = index;
     segments.forEach(function(segment, i) { segment.classList.toggle('is-done', i <= index); });
-    var color = getComputedStyle(slides[index]).getPropertyValue('--fg').trim();
-    if (color) document.documentElement.style.setProperty('--seg', color);
   }
 
   var ticking = false;

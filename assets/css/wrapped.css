@@ -2,8 +2,9 @@
   box-sizing: border-box;
 }
 :root {
-  --seg: var(--card-fg);
-  --display: "Archivo Expanded", "Bricolage Grotesque", system-ui, sans-serif;
+  --seg: var(--card-sub);
+  --seg-bg: transparent;
+  --display: "Mona Sans Expanded", "Mona Sans", system-ui, sans-serif;
 }
 html {
   scroll-snap-type: y proximity;
@@ -12,13 +13,14 @@ html {
 }
 body.wrapped {
   margin: 0;
-  font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Mona Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-weight: 500;
   line-height: 1.35;
   color: var(--card-sub);
   background: var(--card-bg);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  font-variant-ligatures: no-common-ligatures;
 }
 a {
   color: inherit;
@@ -59,6 +61,14 @@ button:focus-visible {
   gap: 0.5rem;
   padding: 1.25rem clamp(0.75rem, 3vw, 1.5rem) 0;
   pointer-events: none;
+}
+.topbar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto 0;
+  height: 5rem;
+  background: linear-gradient(var(--seg-bg) 70%, transparent);
 }
 .topbar-years {
   display: flex;
@@ -144,7 +154,10 @@ button:focus-visible {
 }
 .mega {
   font-size: clamp(4.5rem, 19vw, 13rem);
-  font-variant-numeric: tabular-nums;
+}
+.mega-grouped,
+.big {
+  margin-bottom: 0.14em;
 }
 .big {
   font-size: clamp(3rem, 12vw, 8rem);
@@ -170,7 +183,6 @@ button:focus-visible {
 .note {
   margin: 0.75rem 0 0;
   font-size: 0.95rem;
-  opacity: 0.85;
 }
 .delta {
   display: inline-block;
@@ -179,7 +191,7 @@ button:focus-visible {
   border-radius: 999px;
   font-weight: 800;
   color: var(--bg);
-  background: var(--fg);
+  background: var(--sub);
 }
 
 .duo {
@@ -259,19 +271,19 @@ button:focus-visible {
   align-items: center;
   gap: 0.45rem;
   padding: 0.4rem 0.9rem;
-  border: 2px solid color-mix(in srgb, var(--fg) 45%, transparent);
+  border: 2px solid color-mix(in srgb, var(--sub) 45%, transparent);
   border-radius: 999px;
   font-size: 1rem;
-  color: var(--fg);
+  color: var(--sub);
   text-decoration: none;
 }
 a.chip:hover {
-  border-color: var(--fg);
+  border-color: var(--sub);
 }
 .chip-new {
   color: var(--bg);
-  background: var(--fg);
-  border-color: var(--fg);
+  background: var(--sub);
+  border-color: var(--sub);
 }
 .chip-flag {
   font-size: 1.25em;
@@ -279,7 +291,6 @@ a.chip:hover {
 }
 .chip-count {
   font-weight: 800;
-  opacity: 0.7;
 }
 .chip-badge {
   font-size: 0.7rem;
@@ -295,7 +306,6 @@ a.chip:hover {
 .coverage p {
   margin: 0 0 0.5rem;
   font-weight: 800;
-  color: var(--fg);
 }
 .coverage-track,
 .bar-track {
@@ -334,7 +344,6 @@ a.chip:hover {
 .bar-name {
   font-size: 1.1rem;
   font-weight: 800;
-  color: var(--fg);
 }
 .bar-track {
   height: 1rem;
@@ -350,11 +359,10 @@ a.chip:hover {
   max-width: 44rem;
   margin-top: 1.25rem;
   border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
 }
 .versus th,
 .versus td {
-  padding: 0.85rem 0.5rem;
+  padding: 0.85rem clamp(0.2rem, 1.6vw, 0.5rem);
   text-align: right;
   border-bottom: 2px solid color-mix(in srgb, var(--fg) 25%, transparent);
 }
@@ -369,7 +377,6 @@ a.chip:hover {
   text-align: left;
   font-size: clamp(1.1rem, 2.6vw, 1.4rem);
   font-weight: 800;
-  color: var(--fg);
 }
 .versus-now {
   font-family: var(--display);
@@ -379,7 +386,6 @@ a.chip:hover {
 }
 .versus-delta {
   font-weight: 800;
-  color: var(--fg);
 }
 
 .slide-intro {
@@ -429,7 +435,6 @@ a.chip:hover {
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--fg);
   transform: translateX(-50%);
   animation: wrapped-bob 1.8s ease-in-out infinite;
 }
@@ -463,16 +468,12 @@ a.chip:hover {
   padding: 0.6rem;
   font-size: 0.8rem;
   line-height: 1.15;
-  color: var(--fg);
-  background: color-mix(in srgb, var(--fg) 14%, transparent);
+  border: 2px solid color-mix(in srgb, var(--sub) 45%, transparent);
   hyphens: auto;
   overflow-wrap: anywhere;
 }
 .wall-title {
   font-weight: 800;
-}
-.wall-by {
-  opacity: 0.75;
 }
 
 .share-title {
@@ -521,15 +522,15 @@ a.chip:hover {
 }
 .share-btn {
   padding: 0.85rem 1.4rem;
-  border: 2px solid var(--fg);
+  border: 2px solid var(--sub);
   font-size: 1.05rem;
   font-weight: 800;
-  color: var(--fg);
+  color: var(--sub);
   background: transparent;
 }
 .share-btn-primary {
   color: var(--bg);
-  background: var(--fg);
+  background: var(--sub);
 }
 .share-btn:hover,
 .share-network:hover {
@@ -545,12 +546,12 @@ a.chip:hover {
 }
 .share-network {
   padding: 0.45rem 1rem;
-  border: 2px solid color-mix(in srgb, var(--fg) 40%, transparent);
-  color: var(--fg);
+  border: 2px solid color-mix(in srgb, var(--sub) 40%, transparent);
+  color: var(--sub);
   background: transparent;
 }
 .share-network:hover {
-  border-color: var(--fg);
+  border-color: var(--sub);
 }
 .share-more {
   margin: 1.5rem 0 0;

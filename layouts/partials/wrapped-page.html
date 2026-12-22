@@ -11,7 +11,7 @@
 {{- $persona := partial "wrapped-persona.html" $summary -}}
 {{- $first := printf "%s." $persona.title -}}
 {{- if and $summary.tags (not (strings.HasSuffix $persona.title "Specialist")) -}}
-  {{- $first = printf "%s Mostly %s." $first (index $summary.tags 0).name -}}
+  {{- $first = printf "%s Mostly %s." $first (index $summary.tags 0).label -}}
 {{- end -}}
 {{- $lines := slice $first -}}
 {{- if and (gt $summary.best 1) (eq (len $summary.leaders) 1) (ne $persona.title "The Loyalist") -}}

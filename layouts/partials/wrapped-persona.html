@@ -22,7 +22,7 @@
 {{- end -}}
 {{- with $s.tags -}}
   {{- $top := index . 0 -}}
-  {{- $candidates = $candidates | append (dict "title" (printf "The %s Specialist" (title $top.name)) "detail" (printf "%s in %d of %d books." (strings.FirstUpper $top.name) $top.count $s.count) "score" (div (div (float $top.count) $s.count) 0.33)) -}}
+  {{- $candidates = $candidates | append (dict "title" (printf "The %s Specialist" (title $top.label)) "detail" (printf "%s in %d of %d books." (strings.FirstUpper $top.label) $top.count $s.count) "score" (div (div (float $top.count) $s.count) 0.33)) -}}
 {{- end -}}
 {{- if ge (mul $s.pagesKnown 2) $s.count -}}
   {{- $avg := math.Round (div (float $s.pages) $s.pagesKnown) -}}

@@ -92,6 +92,21 @@
   {{- with $authorList }}{{ $best = (index . 0).count }}{{ end -}}
   {{- $leaders := where $authorList "count" $best -}}
   {{- $newAuthors := where $authorList "new" true -}}
+  {{- $topAuthors := first $topN $authorList -}}
+  {{- $cutTie := dict -}}
+  {{- if gt (len $authorList) $topN -}}
+    {{- $cutCount := (index $authorList $topN).count -}}
+    {{- if eq (index $authorList (sub $topN 1)).count $cutCount -}}
+      {{- with where $authorList "count" ">" $cutCount -}}
+        {{- $topAuthors = . -}}
+        {{- $cutTie = dict "count" $cutCount "authors" (len (where $authorList "count" $cutCount)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $rankedAuthors := slice -}}
+  {{- range $topAuthors -}}
+    {{- $rankedAuthors = $rankedAuthors | append (merge . (dict "rank" (add 1 (len (where $authorList "count" ">" .count))))) -}}
+  {{- end -}}
 
   {{- $countryList := slice -}}
   {{- range $countries }}{{ $countryList = $countryList | append . }}{{ end -}}
@@ -102,10 +117,10 @@
   {{- range $countryList }}{{ $knownCountries = merge $knownCountries (dict .name true) }}{{ end -}}
 
   {{- $types := slice -}}
-  {{- range $name, $n := $typeCounts }}{{ $types = $types | append (dict "name" $name "count" $n) }}{{ end -}}
+  {{- range $name, $n := $typeCounts }}{{ $types = $types | append (dict "name" $name "label" (partialCached "tag-label.html" $name $name) "count" $n) }}{{ end -}}
   {{- $types = sort (sort $types "name" "asc") "count" "desc" -}}
   {{- $tags := slice -}}
-  {{- range $name, $n := $tagCounts }}{{ $tags = $tags | append (dict "name" $name "count" $n) }}{{ end -}}
+  {{- range $name, $n := $tagCounts }}{{ $tags = $tags | append (dict "name" $name "label" (partialCached "tag-label.html" $name $name) "count" $n) }}{{ end -}}
   {{- $tags = sort (sort $tags "name" "asc") "count" "desc" -}}
   {{- $decades := slice -}}
   {{- range $key, $n := $decadeCounts }}{{ $decades = $decades | append (dict "key" $key "count" $n) }}{{ end -}}
@@ -172,7 +187,8 @@
     "booksEvery" (div (float $days) $count)
     "pagesPerDay" (div (float $pages) $days)
     "authorCount" (len $authorList)
-    "topAuthors" (first $topN $authorList)
+    "topAuthors" $rankedAuthors
+    "cutTie" $cutTie
     "leaders" $leaders
     "best" $best
     "newAuthors" $newAuthors
