@@ -836,89 +836,6 @@ a.chip:hover {
   color: var(--fg);
 }
 
-.slide-quiz {
-  display: none;
-}
-.js .slide-quiz {
-  display: flex;
-}
-.quiz-options {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-}
-@media (min-width: 40em) {
-  .quiz-options {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.5rem;
-  }
-}
-.quiz-option {
-  appearance: none;
-  display: grid;
-  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.3rem 1rem;
-  padding: 0;
-  border: 0;
-  font: inherit;
-  text-align: left;
-  color: var(--sub);
-  background: none;
-  cursor: pointer;
-}
-.quiz-option > :first-child {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
-  border-radius: 0.4rem;
-  outline: 0 solid var(--fg);
-}
-.quiz-option:hover > :first-child {
-  outline-width: 4px;
-}
-.quiz-name {
-  font-size: clamp(1.2rem, 2.4vw, 1.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--fg);
-}
-.is-answered .quiz-option {
-  cursor: default;
-}
-.is-answered .quiz-option > :first-child {
-  outline-width: 0;
-}
-.is-answered .quiz-option:not([data-answer]) > :first-child {
-  opacity: 0.3;
-}
-.is-answered .quiz-option[data-answer] > :first-child {
-  outline-width: 6px;
-}
-.is-answered .is-picked .quiz-name {
-  text-decoration: underline;
-  text-decoration-thickness: 0.12em;
-}
-.is-answered .quiz-result {
-  font-weight: 800;
-  color: var(--fg);
-}
-.quiz-result:focus {
-  outline: none;
-}
-@media (min-width: 40em) {
-  .quiz-option {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .quiz-option > :first-child {
-    width: min(100%, 27svh);
-    margin-bottom: 0.4rem;
-  }
-}
-
 .run {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(clamp(2.6rem, 11vw, 4rem), 1fr));
@@ -1648,9 +1565,6 @@ html:not(.js) .atlas-steps {
   }
   .js .is-visible .run .is-run {
     opacity: 1;
-  }
-  .quiz-option > :first-child {
-    transition: opacity 0.4s ease, outline-width 0.2s ease;
   }
   .js .history-bar {
     transform: scaleY(0);

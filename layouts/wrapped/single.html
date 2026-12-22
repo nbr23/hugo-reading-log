@@ -114,19 +114,6 @@
   </section>
   {{- end }}
 
-  {{- with $s.quiz }}
-  <section class="slide slide-quiz" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-labelledby="wrapped-quiz-title">
-    {{- $n = add $n 1 }}
-    {{ $contours }}
-    <div class="slide-body" data-quiz>
-      <p class="eyebrow reveal">Before you scroll on</p>
-      <h2 class="persona reveal" id="wrapped-quiz-title" style="--i: 1">Guess the top author</h2>
-      <p class="fact quiz-result reveal" style="--i: 2" tabindex="-1" aria-live="polite">One of these four was read more than anyone else in {{ $year }}{{ if $s.current }} so far{{ end }}.</p>
-      {{ partial "wrapped-quiz.html" (dict "options" . "base" $base) }}
-    </div>
-  </section>
-  {{- end }}
-
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Authors">
     {{- $n = add $n 1 }}
     {{ $contours }}

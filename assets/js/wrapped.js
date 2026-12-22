@@ -188,25 +188,6 @@
     });
   });
 
-  document.querySelectorAll('[data-quiz]').forEach(function(quiz) {
-    var options = quiz.querySelectorAll('.quiz-option');
-    var result = quiz.querySelector('.quiz-result');
-    options.forEach(function(option) {
-      option.addEventListener('click', function() {
-        if (quiz.classList.contains('is-answered')) return;
-        quiz.classList.add('is-answered');
-        option.classList.add('is-picked');
-        options.forEach(function(other) {
-          other.setAttribute('aria-disabled', 'true');
-          other.querySelector('.quiz-count').hidden = false;
-        });
-        var answer = quiz.querySelector('[data-answer]').getAttribute('data-answer');
-        result.textContent = (option.hasAttribute('data-answer') ? 'Right! ' : 'Not quite. ') + 'It\u2019s ' + answer + '.';
-        result.focus({ preventScroll: true });
-      });
-    });
-  });
-
   document.querySelectorAll('.share').forEach(function(share) {
     var url = share.getAttribute('data-share-url');
     var text = share.getAttribute('data-share-text');

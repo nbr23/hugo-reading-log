@@ -164,13 +164,6 @@
   {{- end -}}
   {{- $comebacks = sort (sort $comebacks "name" "asc") "gap" "desc" -}}
 
-  {{- $quiz := slice -}}
-  {{- if and (eq (len $leaders) 1) (gt $best 1) (ge (len $authorList) 4) -}}
-    {{- range sort (first 4 $authorList) "name" "asc" -}}
-      {{- $quiz = $quiz | append (merge . (dict "book" (index $latestByAuthor (lower .name)) "answer" (eq .count $best))) -}}
-    {{- end -}}
-  {{- end -}}
-
   {{- $tagShifts := slice -}}
   {{- with $previous -}}
     {{- $before := . -}}
@@ -216,7 +209,6 @@
     "tagShifts" $tagShifts
     "binge" $binge
     "comebacks" $comebacks
-    "quiz" $quiz
     "favourites" (where $chronological "rating" "ge" 5)
     "oldest" $oldest
     "newest" $newest

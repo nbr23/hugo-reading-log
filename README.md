@@ -167,17 +167,15 @@ A bare year fragment such as `#2024` filters to that year.
 Every year key with at least one visible book gets a shareable recap page at `/wrapped/<year>/`,
 plus an index of all years at `/wrapped/`. Each page is a scroll-through of full-screen slides:
 the year's covers falling into a pile, the first and last book with the rest on the shelf between
-them, a stack of spines as thick as each book's `pages` and colored from its cover, a quiz to
-guess the top author, top authors with their books, new authors, a world map (new countries
-highlighted, with all-time coverage), genres with the biggest rise and drop since the previous
+them, a stack of spines as thick as each book's `pages` and colored from its cover, top authors
+with their books, new authors, a world map (new countries highlighted, with all-time coverage), genres with the biggest rise and drop since the previous
 year, covers lined up by publication decade, every year's book count side by side, a reading
 persona with its emblem and runners-up, the whole shelf of covers, and a share section. The order
 of the books comes from the data file, where the most recent one goes first.
 
-Some slides only show up when the year has something for them: the quiz needs a single top author
-and at least four to choose from, the binge three books in a row by one author, "Welcome back" an
-author last read three or more years earlier ("Previously…" has no dates, so it doesn't count), and
-"Favourites" at least one book rated 5.
+Some slides only show up when the year has something for them: the binge needs three books in a row
+by one author, "Welcome back" an author last read three or more years earlier ("Previously…" has no
+dates, so it doesn't count), and "Favourites" at least one book rated 5.
 
 The contour lines behind the slides are different every year. Arrow keys, Page Up/Down and Space
 step between slides, and nothing moves for visitors who prefer reduced motion. Stats link back

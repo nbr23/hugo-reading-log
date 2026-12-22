@@ -1,9 +1,0 @@
-<div class="quiz-options">
-  {{- range $i, $option := .options }}
-  <button type="button" class="quiz-option reveal" style="--i: {{ add $i 3 }}"{{ if .answer }} data-answer="{{ .display }}, with {{ .count }} books"{{ end }}>
-    {{ partial "wrapped-tile.html" (dict "book" .book "base" $.base "size" "300x450") }}
-    <span class="quiz-name">{{ .display }}</span>
-    <span class="quiz-count" hidden>{{ .count }} book{{ if ne .count 1 }}s{{ end }}</span>
-  </button>
-  {{- end }}
-</div>
