@@ -21,6 +21,7 @@
   {{- if findRE `^\d{4}$` $year }}{{ $years = $years | append $year }}{{ end -}}
 {{- end -}}
 {{- $result := dict -}}
+{{- $lastRead := dict -}}
 {{- $prev := dict -}}
 {{- range sort $years -}}
   {{- $year := . -}}
@@ -170,6 +171,49 @@
   {{- $highlights = $highlights | append $rest -}}
   {{- $previous := "" -}}
   {{- if and $prev (eq (int $prev.year) (sub $yearInt 1)) }}{{ $previous = $prev }}{{ end -}}
+  {{- $chronological := sort $books "order" "desc" -}}
+  {{- $binge := dict "count" 0 -}}
+  {{- $streaks := dict -}}
+  {{- range $i, $book := $chronological -}}
+    {{- $ongoing := dict -}}
+    {{- range $book.authors -}}
+      {{- $streak := add 1 (index $streaks (lower .) | default 0) -}}
+      {{- $ongoing = merge $ongoing (dict (lower .) $streak) -}}
+      {{- if gt $streak $binge.count -}}
+        {{- $binge = dict "count" $streak "author" . "display" (. | replaceRE "'" "’") "from" (add (sub $i $streak) 2) "to" (add $i 1) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $streaks = $ongoing -}}
+  {{- end -}}
+
+  {{- $firstByAuthor := dict -}}
+  {{- $latestByAuthor := dict -}}
+  {{- range $book := $chronological -}}
+    {{- range $book.authors -}}
+      {{- $latestByAuthor = merge $latestByAuthor (dict (lower .) $book) -}}
+      {{- if not (isset $firstByAuthor (lower .)) }}{{ $firstByAuthor = merge $firstByAuthor (dict (lower .) $book) }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $comebacks := slice -}}
+  {{- range $author := $authorList -}}
+    {{- $key := lower $author.name -}}
+    {{- with index $lastRead $key -}}
+      {{- $gap := sub $yearInt .year -}}
+      {{- if ge $gap 3 -}}
+        {{- $comebacks = $comebacks | append (dict "name" $author.name "display" $author.display "gap" $gap "since" .year "before" .book "after" (index $firstByAuthor $key)) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $lastRead = merge $lastRead (dict $key (dict "year" $yearInt "book" (index $latestByAuthor $key))) -}}
+  {{- end -}}
+  {{- $comebacks = sort (sort $comebacks "name" "asc") "gap" "desc" -}}
+
+  {{- $quiz := slice -}}
+  {{- if and (eq (len $leaders) 1) (gt $best 1) (ge (len $authorList) 4) -}}
+    {{- range sort (first 4 $authorList) "name" "asc" -}}
+      {{- $quiz = $quiz | append (merge . (dict "book" (index $latestByAuthor (lower .name)) "answer" (eq .count $best))) -}}
+    {{- end -}}
+  {{- end -}}
+
   {{- $tagShifts := slice -}}
   {{- with $previous -}}
     {{- $before := . -}}
@@ -212,6 +256,10 @@
     "fiction" (index $typeCounts "fiction" | default 0)
     "tags" $tags
     "tagShifts" $tagShifts
+    "binge" $binge
+    "comebacks" $comebacks
+    "quiz" $quiz
+    "favourites" (where $chronological "rating" "ge" 5)
     "oldest" $oldest
     "newest" $newest
     "medianPublished" $median

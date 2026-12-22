@@ -772,6 +772,242 @@ a.chip:hover {
   color: var(--fg);
 }
 
+.bookends {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  --end: clamp(5.5rem, 21vw, min(17rem, 29svh));
+  margin: 1.5rem 0 0;
+  border-bottom: 0.6rem solid var(--fg);
+}
+.bookend {
+  flex: 0 0 var(--end);
+}
+.bookend > * {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: 0.2rem 0.2rem 0 0;
+}
+.bookend:last-child {
+  margin-left: auto;
+}
+.bookend-spine {
+  flex: var(--thick) 1 0;
+  min-width: 1px;
+  max-width: 4rem;
+  height: calc(var(--tall) * var(--end) * 1.5);
+  border-radius: 3px 3px 0 0;
+  transform-origin: bottom;
+}
+.bookends-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+.bookends-text > * {
+  flex: 0 1 46%;
+}
+.bookends-text > :last-child {
+  text-align: right;
+}
+.bookends-text p {
+  margin: 0;
+}
+.bookends-text .bookends-title,
+.favourites li > .favourite-title {
+  margin: 0.2rem 0;
+  font-size: clamp(1.2rem, 3.2vw, 2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--fg);
+}
+
+.slide-quiz {
+  display: none;
+}
+.js .slide-quiz {
+  display: flex;
+}
+.quiz-options {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+@media (min-width: 40em) {
+  .quiz-options {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+.quiz-option {
+  appearance: none;
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.3rem 1rem;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  color: var(--sub);
+  background: none;
+  cursor: pointer;
+}
+.quiz-option > :first-child {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 0.4rem;
+  outline: 0 solid var(--fg);
+}
+.quiz-option:hover > :first-child {
+  outline-width: 4px;
+}
+.quiz-name {
+  font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--fg);
+}
+.is-answered .quiz-option {
+  cursor: default;
+}
+.is-answered .quiz-option > :first-child {
+  outline-width: 0;
+}
+.is-answered .quiz-option:not([data-answer]) > :first-child {
+  opacity: 0.3;
+}
+.is-answered .quiz-option[data-answer] > :first-child {
+  outline-width: 6px;
+}
+.is-answered .is-picked .quiz-name {
+  text-decoration: underline;
+  text-decoration-thickness: 0.12em;
+}
+.is-answered .quiz-result {
+  font-weight: 800;
+  color: var(--fg);
+}
+.quiz-result:focus {
+  outline: none;
+}
+@media (min-width: 40em) {
+  .quiz-option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .quiz-option > :first-child {
+    width: min(100%, 27svh);
+    margin-bottom: 0.4rem;
+  }
+}
+
+.run {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(2.6rem, 11vw, 4rem), 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.run li > * {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: 0.2rem;
+}
+.run li:not(.is-run) {
+  opacity: 0.22;
+}
+.run .is-run {
+  scale: 1.08;
+}
+.run .is-run > * {
+  box-shadow: 0 0 0 3px var(--fg);
+}
+
+.comebacks {
+  container-type: inline-size;
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.comebacks a {
+  --cover: min(8rem, 14svh, 24cqw);
+  display: grid;
+  grid-template-columns: var(--cover) minmax(0, 1fr) var(--cover);
+  align-items: center;
+  gap: min(1rem, 2.5cqw);
+  text-align: center;
+  text-decoration: none;
+}
+.comebacks.is-single a {
+  --cover: min(13rem, 27cqw);
+}
+.comeback-cover > * {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: 0.3rem;
+}
+.comeback-gap {
+  display: grid;
+  gap: 0.6rem;
+}
+.comeback-name {
+  font-size: clamp(1.17rem, 5cqw, 1.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--fg);
+}
+.comebacks a:hover .comeback-name {
+  text-decoration: underline;
+}
+.comeback-line {
+  height: 0;
+  border-top: 5px dotted var(--fg);
+}
+
+.favourites {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(min(var(--n), 3), minmax(0, 1fr));
+  gap: 1.5rem;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.favourites li {
+  max-width: 19rem;
+}
+.favourites li > :first-child {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  margin-bottom: 1rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.35);
+}
+.favourites p {
+  margin: 0;
+}
+.favourites li > .favourite-title {
+  font-size: clamp(1.17rem, calc(10cqw / min(var(--n), 3)), 2rem);
+  overflow-wrap: anywhere;
+}
+
 .emblem {
   display: block;
   width: min(100%, 34rem, 74svh);
@@ -1079,6 +1315,32 @@ a.chip:hover {
     transform-box: fill-box;
     transform-origin: center;
     animation: wrapped-ping 2.6s ease-out calc(var(--i) * 140ms) infinite;
+  }
+  .js .bookend,
+  .js .bookend-spine {
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) calc(var(--i) * 30ms + 200ms);
+  }
+  .js .is-visible .bookend,
+  .js .is-visible .bookend-spine {
+    transform: none;
+  }
+  .js .run li {
+    opacity: 0;
+    transition: opacity 0.4s ease calc(var(--i) * 30ms + 200ms), scale 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) calc(var(--n) * 30ms + 500ms);
+  }
+  .js .slide:not(.is-visible) .is-run {
+    scale: 0.9;
+  }
+  .js .is-visible .run li:not(.is-run) {
+    opacity: 0.22;
+  }
+  .js .is-visible .run .is-run {
+    opacity: 1;
+  }
+  .quiz-option > :first-child {
+    transition: opacity 0.4s ease, outline-width 0.2s ease;
   }
   .js .history-bar {
     transform: scaleY(0);

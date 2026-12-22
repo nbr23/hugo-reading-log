@@ -93,7 +93,8 @@
   var keySteps = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 };
   document.addEventListener('keydown', function(e) {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.target.closest && e.target.closest('input, textarea, select, button, [contenteditable]')) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === ' ' && e.target.closest && e.target.closest('button')) return;
     var step = keySteps[e.key];
     if (!step) return;
     if (e.key === ' ' && e.shiftKey) step = -1;
@@ -119,6 +120,25 @@
   } else {
     slides.forEach(reveal);
   }
+
+  document.querySelectorAll('[data-quiz]').forEach(function(quiz) {
+    var options = quiz.querySelectorAll('.quiz-option');
+    var result = quiz.querySelector('.quiz-result');
+    options.forEach(function(option) {
+      option.addEventListener('click', function() {
+        if (quiz.classList.contains('is-answered')) return;
+        quiz.classList.add('is-answered');
+        option.classList.add('is-picked');
+        options.forEach(function(other) {
+          other.setAttribute('aria-disabled', 'true');
+          other.querySelector('.quiz-count').hidden = false;
+        });
+        var answer = quiz.querySelector('[data-answer]').getAttribute('data-answer');
+        result.textContent = (option.hasAttribute('data-answer') ? 'Right! ' : 'Not quite. ') + 'It\u2019s ' + answer + '.';
+        result.focus({ preventScroll: true });
+      });
+    });
+  });
 
   document.querySelectorAll('.share').forEach(function(share) {
     var url = share.getAttribute('data-share-url');

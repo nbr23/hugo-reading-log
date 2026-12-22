@@ -71,6 +71,27 @@
     </div>
   </section>
 
+  {{- if gt $s.count 2 }}
+  {{- $chronological := sort $s.books "order" "desc" }}
+  <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="First and last book">
+    {{- $n = add $n 1 }}
+    {{ $contours }}
+    <div class="slide-body">
+      <p class="eyebrow reveal">From cover to cover</p>
+      {{ partial "wrapped-bookends.html" (dict "books" $s.books "base" $base) }}
+      <div class="bookends-text">
+        {{- range slice (dict "label" "It started with" "book" (index $chronological 0)) (dict "label" (cond $s.current "The latest is" "It ended with") "book" (index $chronological (sub $s.count 1))) }}
+        <div class="reveal" style="--i: 4">
+          <p class="callout-label">{{ .label }}</p>
+          <p class="bookends-title">{{ .book.title }}</p>
+          <p class="callout-meta">{{ .book.byline }}</p>
+        </div>
+        {{- end }}
+      </div>
+    </div>
+  </section>
+  {{- end }}
+
   {{- if $s.pagesKnown }}
   {{- $stackMM := div (float $s.pages) 20 }}
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Pages">
@@ -98,6 +119,19 @@
         </div>
       </div>
       {{ partial "wrapped-stack.html" (dict "books" $s.books "pages" $s.pages "height" (cond (ge $stackMM 1000.0) (printf "%s m" (lang.FormatNumber 2 (div $stackMM 1000))) (printf "%s cm" (lang.FormatNumber 0 (div $stackMM 10))))) }}
+    </div>
+  </section>
+  {{- end }}
+
+  {{- with $s.quiz }}
+  <section class="slide slide-quiz" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-labelledby="wrapped-quiz-title">
+    {{- $n = add $n 1 }}
+    {{ $contours }}
+    <div class="slide-body" data-quiz>
+      <p class="eyebrow reveal">Before you scroll on</p>
+      <h2 class="persona reveal" id="wrapped-quiz-title" style="--i: 1">Guess the top author</h2>
+      <p class="fact quiz-result reveal" style="--i: 2" tabindex="-1" aria-live="polite">One of these four was read more than anyone else in {{ $year }}{{ if $s.current }} so far{{ end }}.</p>
+      {{ partial "wrapped-quiz.html" (dict "options" . "base" $base) }}
     </div>
   </section>
   {{- end }}
@@ -133,6 +167,23 @@
     </div>
   </section>
 
+  {{- if ge $s.binge.count 3 }}
+  {{- $binge := $s.binge }}
+  <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Longest streak">
+    {{- $n = add $n 1 }}
+    {{ $contours }}
+    <div class="slide-body split">
+      <div>
+        <p class="eyebrow reveal">The binge</p>
+        <p class="mega reveal" style="--i: 1"><span data-count="{{ $binge.count }}">{{ $binge.count }}</span></p>
+        <p class="mega-label reveal" style="--i: 2">books in a row by {{ $binge.display }}</p>
+        <p class="fact reveal" style="--i: 3">{{ if eq $binge.count $s.count }}Nobody else got a look in.{{ else }}Books {{ $binge.from }} to {{ $binge.to }} of {{ $s.count }}, with nobody else in between.{{ end }}</p>
+      </div>
+      {{ partial "wrapped-run.html" (dict "books" $s.books "from" $binge.from "to" $binge.to "base" $base) }}
+    </div>
+  </section>
+  {{- end }}
+
   {{- with $s.newAuthors }}
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="New authors">
     {{- $n = add $n 1 }}
@@ -152,6 +203,34 @@
         <li class="reveal" style="--i: 18"><span class="chip chip-more">+{{ sub (len .) 40 }} more</span></li>
         {{- end }}
       </ul>
+    </div>
+  </section>
+  {{- end }}
+
+  {{- with $s.comebacks }}
+  <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Returning authors">
+    {{- $n = add $n 1 }}
+    {{ $contours }}
+    <div class="slide-body split">
+      <div>
+        <p class="eyebrow reveal">Welcome back</p>
+        <p class="big reveal" style="--i: 1">{{ (index . 0).gap }} years</p>
+        <p class="mega-label reveal" style="--i: 2">since the last {{ (index . 0).display }}</p>
+        {{- if gt (len .) 1 }}
+        <p class="fact reveal" style="--i: 3">{{ len . }} authors came back after three years or more.</p>
+        {{- end }}
+      </div>
+      <ol class="comebacks{{ if eq (len .) 1 }} is-single{{ end }}">
+        {{- range $i, $c := first 3 . }}
+        <li class="reveal" style="--i: {{ add (mul $i 2) 3 }}">
+          <a href="{{ printf "%s#%s" $log (querify "author" .name) }}">
+            <span class="comeback-cover">{{ partial "wrapped-tile.html" (dict "book" .before "base" $base "size" "300x450") }}</span>
+            <span class="comeback-gap"><span class="comeback-name">{{ .display }}</span><span class="comeback-line" aria-hidden="true"></span><span class="comeback-years">{{ .since }} to {{ $year }}</span></span>
+            <span class="comeback-cover">{{ partial "wrapped-tile.html" (dict "book" .after "base" $base "size" "300x450") }}</span>
+          </a>
+        </li>
+        {{- end }}
+      </ol>
     </div>
   </section>
   {{- end }}
@@ -291,6 +370,29 @@
         {{- end }}
       </div>
       {{ partial "wrapped-years.html" (dict "summaries" $summaries "year" $year "pages" $siblings) }}
+    </div>
+  </section>
+  {{- end }}
+
+  {{- with $s.favourites }}
+  <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Favourites">
+    {{- $n = add $n 1 }}
+    {{ $contours }}
+    <div class="slide-body split">
+      <div>
+        <p class="eyebrow reveal">Favourites</p>
+        <p class="persona reveal" style="--i: 1">{{ if eq (len .) 1 }}The one to read{{ else }}The ones to read{{ end }}</p>
+        <p class="fact reveal" style="--i: 2">{{ if eq (len .) 1 }}The only one{{ else }}{{ len . }}{{ end }} of {{ $s.count }} books to get top marks.</p>
+      </div>
+      <ul class="favourites" style="--n: {{ len . }}">
+        {{- range $i, $book := first 6 . }}
+        <li class="reveal" style="--i: {{ add (mul $i 2) 3 }}">
+          {{ partial "wrapped-tile.html" (dict "book" . "base" $base "size" "300x450") }}
+          <p class="favourite-title">{{ .title }}</p>
+          <p class="callout-meta">{{ .byline }}</p>
+        </li>
+        {{- end }}
+      </ul>
     </div>
   </section>
   {{- end }}
