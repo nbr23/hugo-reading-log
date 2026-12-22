@@ -30,10 +30,47 @@
       .catch(function() { shareFiles[image] = null; });
   }
 
+  function showStep(atlas, button) {
+    var step = Number(button.getAttribute('data-atlas-step'));
+    atlas.querySelectorAll('[data-step]').forEach(function(el) {
+      var own = Number(el.getAttribute('data-step'));
+      if (el.classList.contains('map-ping')) {
+        el.classList.toggle('is-off', own !== step);
+      } else {
+        el.classList.toggle('is-later', own > step);
+        el.classList.toggle('is-new', own === step);
+      }
+    });
+    atlas.querySelectorAll('[data-atlas-step]').forEach(function(other) {
+      other.setAttribute('aria-pressed', String(other === button));
+    });
+    atlas.querySelector('[data-atlas-total]').textContent = button.getAttribute('data-total');
+    atlas.querySelector('[data-atlas-caption]').textContent = button.getAttribute('data-caption');
+  }
+
+  function playAtlas(atlas) {
+    var buttons = Array.prototype.slice.call(atlas.querySelectorAll('[data-atlas-step]'));
+    var timer = null;
+    buttons.forEach(function(button) {
+      button.addEventListener('click', function() {
+        clearTimeout(timer);
+        atlas.querySelector('[data-atlas-caption]').setAttribute('aria-live', 'polite');
+        showStep(atlas, button);
+      });
+    });
+    if (reduceMotion || !buttons.length) return;
+    function advance(i) {
+      showStep(atlas, buttons[i]);
+      if (i + 1 < buttons.length) timer = setTimeout(function() { advance(i + 1); }, 1100);
+    }
+    advance(0);
+  }
+
   function reveal(slide) {
     slide.classList.add('is-visible');
     slide.querySelectorAll('[data-count]').forEach(countUp);
     slide.querySelectorAll('.share').forEach(loadShareFile);
+    slide.querySelectorAll('[data-atlas]').forEach(playAtlas);
   }
 
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));

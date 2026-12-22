@@ -1,0 +1,16 @@
+{{- $max := 0.01 -}}
+{{- range .tags }}{{ range .shares }}{{ $max = math.Max $max .share }}{{ end }}{{ end -}}
+<table class="matrix heat reveal" style="--i: 3">
+  <thead><tr><td></td>{{ range (index .tags 0).shares }}<th scope="col"><span aria-hidden="true">’{{ substr .year 2 }}</span><span class="visually-hidden">{{ .year }}</span></th>{{ end }}</tr></thead>
+  <tbody>
+  {{- range $tag := .tags }}
+    <tr>
+      <th scope="row"><a href="{{ printf "%s#%s" $.log (querify "tags" .name) }}">{{ .label }}</a></th>
+      {{- range .shares }}
+      {{- $pct := printf "%.0f%%" (mul 100 .share) }}
+      <td style="--v: {{ printf "%.3f" (div .share $max) }}" title="{{ $tag.label }}, {{ .year }}: {{ $pct }}"><span class="visually-hidden">{{ $pct }}</span></td>
+      {{- end }}
+    </tr>
+  {{- end }}
+  </tbody>
+</table>

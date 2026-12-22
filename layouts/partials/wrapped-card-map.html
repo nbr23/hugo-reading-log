@@ -6,7 +6,7 @@
 {{- $font := resources.Get "fonts/wrapped-glyphs.ttf" -}}
 {{- $glyphs := hugo.Data.wrapped_glyphs -}}
 {{- $f := slice
-  (images.Text (printf "Around the world in %s" $s.year) (dict "font" $condensed "size" 60 "x" 72 "y" 338 "color" $t.fg))
+  (images.Text (printf "Around the world in %s" .headline) (dict "font" $condensed "size" 60 "x" 72 "y" 338 "color" $t.fg))
   (images.Text (string $s.countryCount) (dict "font" $display "size" 400 "x" 66 "y" 306 "color" $t.fg))
   (images.Text (cond (eq $s.countryCount 1) "country" "countries") (dict "font" $condensed "size" 88 "x" 72 "y" 760 "color" $t.fg))
   (images.Text $glyphs.land (dict "font" $font "size" 1040 "x" 20 "y" 910 "color" (printf "%s40" $t.fg)))
@@ -15,7 +15,7 @@
 {{- $new := "" -}}
 {{- range $s.countries -}}
   {{- $shape := index $glyphs.countries .name | default "" -}}
-  {{- if .new }}{{ $new = print $new $shape }}{{ else }}{{ $read = print $read $shape }}{{ end -}}
+  {{- if and .new $s.newCountries }}{{ $new = print $new $shape }}{{ else }}{{ $read = print $read $shape }}{{ end -}}
 {{- end -}}
 {{- with $read }}{{ $f = $f | append (images.Text . (dict "font" $font "size" 1040 "x" 20 "y" 910 "color" (printf "%s99" $t.fg))) }}{{ end -}}
 {{- with $new }}{{ $f = $f | append (images.Text . (dict "font" $font "size" 1040 "x" 20 "y" 910 "color" $t.fg)) }}{{ end -}}

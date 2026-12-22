@@ -1,0 +1,17 @@
+{{- $years := .years -}}
+{{- $max := 1 -}}
+{{- range .authors }}{{ range .perYear }}{{ $max = math.Max $max . }}{{ end }}{{ end -}}
+<table class="matrix regulars reveal" style="--i: 3">
+  <thead><tr><td></td>{{ range $years }}<th scope="col"><span aria-hidden="true">’{{ substr .year 2 }}</span><span class="visually-hidden">{{ .year }}</span></th>{{ end }}</tr></thead>
+  <tbody>
+  {{- range $author := .authors }}
+    <tr>
+      <th scope="row"><a href="{{ printf "%s#%s" $.log (querify "author" .name) }}">{{ .display }}</a></th>
+      {{- range $years }}
+      {{- $n := index $author.perYear .year | default 0 }}
+      <td>{{ with $n }}<span class="regulars-dot" style="--size: {{ printf "%.3f" (math.Sqrt (div (float .) $max)) }}" title="{{ . }} book{{ if ne . 1 }}s{{ end }}"></span>{{ end }}<span class="visually-hidden">{{ $n }}</span></td>
+      {{- end }}
+    </tr>
+  {{- end }}
+  </tbody>
+</table>

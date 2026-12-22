@@ -466,8 +466,11 @@ a.chip:hover {
   .split .mega {
     font-size: min(13rem, 15.5vw);
   }
+  .slide-wide .split .mega {
+    font-size: min(10rem, 10.5vw);
+  }
   .split .mega-grouped {
-    font-size: min(9.5rem, 10.4vw);
+    font-size: min(8.8rem, 9.6vw);
   }
   .split .big {
     font-size: min(6.5rem, 7.2vw);
@@ -478,7 +481,7 @@ a.chip:hover {
 }
 
 .pile-box,
-.decades-box {
+.columns-box {
   container-type: inline-size;
 }
 .pile {
@@ -579,6 +582,9 @@ a.chip:hover {
   padding: 0 1rem;
   border-radius: 3px;
 }
+.stack.is-years li {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fg) 45%, transparent);
+}
 .spine-title {
   overflow: hidden;
   font-size: min(1.05rem, calc(var(--share) * var(--stack) * 0.58));
@@ -624,7 +630,8 @@ a.chip:hover {
   stroke-width: 5;
 }
 @media (min-width: 60em) {
-  .slide-map .split {
+  .slide-map .split,
+  .slide-wide .split {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: 2rem;
   }
@@ -639,7 +646,7 @@ a.chip:hover {
   }
 }
 
-.decades {
+.columns {
   --plot: min(46svh, 34rem);
   --cover: min(5rem, calc(100cqw / var(--cols) - 0.35rem));
   --tall: calc(var(--cover) * 1.5);
@@ -654,32 +661,32 @@ a.chip:hover {
   list-style: none;
 }
 @media (min-width: 60em) {
-  .decades {
+  .columns {
     --plot: min(58svh, 34rem);
   }
 }
-.decade,
-.decade a {
+.column,
+.column a {
   display: grid;
   justify-items: center;
   gap: 0.35rem;
   text-decoration: none;
 }
-.decade-count {
+.column-count {
   font-weight: 800;
 }
-.decade-covers {
+.column-covers {
   position: relative;
   width: var(--cover);
   height: calc(var(--tall) + (var(--n) - 1) * var(--step));
 }
-.decade-cover {
+.column-cover {
   position: absolute;
   top: calc(var(--at) * var(--step));
   left: 0;
   width: 100%;
 }
-.decade-cover > * {
+.column-cover > * {
   display: block;
   width: 100%;
   height: auto;
@@ -687,11 +694,11 @@ a.chip:hover {
   border-radius: 0.2rem;
   box-shadow: 0 0 0 2px var(--bg);
 }
-.decade a:hover .decade-label,
-.decade a:hover .decade-count {
+.column a:hover .column-label,
+.column a:hover .column-count {
   text-decoration: underline;
 }
-.decade-label,
+.column-label,
 .history-label {
   font-size: clamp(0.7rem, 2.4cqw, 1rem);
 }
@@ -749,6 +756,11 @@ a.chip:hover {
   .history .is-now .history-count {
     font-size: 1.1rem;
   }
+}
+.history-more {
+  margin: 1.5rem 0 0;
+  text-align: right;
+  font-weight: 800;
 }
 .deltas {
   display: flex;
@@ -991,6 +1003,11 @@ a.chip:hover {
 .favourites li {
   max-width: 19rem;
 }
+@media (max-width: 40em) {
+  .favourites {
+    grid-template-columns: repeat(min(var(--n), 2), minmax(0, 1fr));
+  }
+}
 .favourites li > :first-child {
   display: block;
   width: 100%;
@@ -1006,6 +1023,160 @@ a.chip:hover {
 .favourites li > .favourite-title {
   font-size: clamp(1.17rem, calc(10cqw / min(var(--n), 3)), 2rem);
   overflow-wrap: anywhere;
+}
+
+.matrix {
+  width: 100%;
+  border-spacing: 3px;
+  table-layout: fixed;
+}
+.matrix th,
+.matrix td {
+  padding: 0;
+  text-align: center;
+}
+.matrix thead th {
+  padding-bottom: 0.4rem;
+  font-size: clamp(0.7rem, 2.4vw, 1rem);
+}
+.matrix tr > :first-child {
+  width: 30%;
+  padding-right: 0.75rem;
+  text-align: right;
+  font-size: clamp(0.85rem, 2.6vw, 1.15rem);
+  line-height: 1.1;
+}
+.matrix th a {
+  text-decoration: none;
+}
+.matrix th a:hover {
+  text-decoration: underline;
+}
+.regulars {
+  border-collapse: collapse;
+}
+.regulars tbody td {
+  height: clamp(2rem, 7vw, 3.4rem);
+  border-bottom: 2px solid color-mix(in srgb, var(--fg) 18%, transparent);
+}
+.regulars-dot {
+  display: block;
+  width: calc(100% * var(--size));
+  max-width: calc(3.2rem * var(--size));
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--fg);
+}
+.heat tbody td {
+  height: clamp(2rem, 7vw, 3.2rem);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fg) calc(8% + 92% * var(--v)), transparent);
+}
+
+.atlas-caption {
+  min-height: 2.8em;
+}
+.atlas-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+.atlas-steps .chip {
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.atlas-steps .chip:hover {
+  border-color: var(--sub);
+}
+.atlas-steps .chip[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--sub);
+  border-color: var(--sub);
+}
+html:not(.js) .atlas-steps {
+  display: none;
+}
+.map-country.is-later {
+  visibility: hidden;
+}
+.map-ping.is-off {
+  display: none;
+}
+
+.records {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1.5rem 2.5rem;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.record {
+  display: flex;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 2px solid color-mix(in srgb, var(--fg) 30%, transparent);
+}
+.record p {
+  margin: 0;
+}
+.record .record-title {
+  margin: 0.2rem 0;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--fg);
+}
+.record-cover {
+  flex: 0 0 4.5rem;
+}
+.record-cover > * {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: 0.25rem;
+}
+
+.personas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(clamp(6rem, 16vw, 12rem), 1fr));
+  gap: 1.5rem 1rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.personas a {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.personas-emblem {
+  --accent: color-mix(in srgb, var(--fg) 55%, var(--bg));
+  width: min(100%, 22svh);
+}
+.personas .emblem {
+  width: 100%;
+  opacity: 1;
+  transform: none;
+}
+.personas .emblem-ring {
+  animation-play-state: paused;
+}
+.personas a:hover .emblem-ring {
+  animation-play-state: running;
+}
+.personas-year {
+  margin-top: 0.5rem;
+  font-family: var(--display);
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--fg);
 }
 
 .emblem {
@@ -1087,6 +1258,14 @@ a.chip:hover {
     font-size: min(2.3em, 11.5vw);
   }
 }
+.title-all .title-year {
+  font-size: 1.45em;
+}
+@media (min-width: 64rem) {
+  .slide-intro .title-all .title-year {
+    font-size: min(1.45em, 7.4vw);
+  }
+}
 .scroll-hint {
   position: absolute;
   bottom: 1.25rem;
@@ -1138,7 +1317,7 @@ a.chip:hover {
 }
 
 .share-title {
-  margin: 0 0 2rem;
+  margin: 0 0 1.25rem;
   font-family: var(--display);
   font-size: clamp(2.2rem, 7vw, 4.5rem);
   font-weight: 900;
@@ -1147,7 +1326,7 @@ a.chip:hover {
 }
 .share-layout {
   display: grid;
-  gap: 1.75rem;
+  gap: 1.25rem;
 }
 .visually-hidden {
   position: absolute;
@@ -1180,7 +1359,7 @@ a.chip:hover {
 .card img {
   display: block;
   width: auto;
-  height: calc(min(40svh, 26rem) * var(--tall));
+  height: calc(min(37svh, 26rem) * var(--tall));
   border-radius: 0.8rem;
   box-shadow: 0 0.6rem 1.8rem rgb(0 0 0 / 0.3);
   outline: 0 solid var(--fg);
@@ -1352,6 +1531,39 @@ a.chip:hover {
 .poster:hover .poster-cover-2 {
   translate: 12% -44%;
   rotate: 14deg;
+}
+.poster-all {
+  flex-direction: row;
+  align-items: center;
+  gap: 1.5rem;
+  aspect-ratio: auto;
+  min-height: 17rem;
+  margin-top: 2.5rem;
+}
+.poster-all .poster-contours {
+  top: -60%;
+  left: 40%;
+  width: 70%;
+}
+.poster-text {
+  display: grid;
+  flex: 1.4;
+}
+.poster-all .poster-year {
+  margin-bottom: 0.16em;
+  font-size: clamp(3rem, 13cqw, 9rem);
+}
+.poster-all .poster-fan {
+  align-self: stretch;
+  margin: 0;
+}
+.poster-all .poster-cover {
+  width: min(9.5rem, 24cqw);
+}
+@media (max-width: 40em) {
+  .poster-all .poster-fan {
+    display: none;
+  }
 }
 .poster-persona {
   font-size: 1.35rem;

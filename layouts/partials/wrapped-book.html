@@ -1,0 +1,25 @@
+{{- $authorData := partialCached "author-data.html" . -}}
+{{- $book := .book -}}
+{{- $authors := slice -}}
+{{- $seen := dict -}}
+{{- $countries := dict -}}
+{{- range $book.authors -}}
+  {{- $name := index $authorData.names (lower .) -}}
+  {{- if isset $seen (lower $name) }}{{ continue }}{{ end -}}
+  {{- $seen = merge $seen (dict (lower $name) true) -}}
+  {{- $authors = $authors | append $name -}}
+  {{- range index $authorData.countries $name }}{{ $countries = merge $countries (dict . true) }}{{ end -}}
+{{- end -}}
+{{- return dict
+  "title" ($book.title | replaceRE "'" "’")
+  "authors" $authors
+  "byline" (delimit $authors ", " | replaceRE "'" "’")
+  "countries" $countries
+  "published" (int ($book.published | default 0))
+  "pages" (int ($book.pages | default 0))
+  "cover" ($book.cover | default "")
+  "rating" (int ($book.rating | default 0))
+  "type" ($book.type | default slice)
+  "tags" ($book.tags | default slice)
+  "order" .order
+-}}

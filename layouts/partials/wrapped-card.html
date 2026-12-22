@@ -3,7 +3,7 @@
 {{- $medium := resources.Get "fonts/mona-sans-medium.ttf" -}}
 {{- $glyphs := resources.Get "fonts/wrapped-glyphs.ttf" -}}
 {{- $contours := hugo.Data.wrapped_glyphs.contours -}}
-{{- $f := slice (images.Text (index $contours (mod (int .year) (len $contours))) (dict "font" $glyphs "size" 1700 "x" 330 "y" -330 "color" (printf "%s26" $t.fg))) -}}
+{{- $f := slice (images.Text (index $contours (mod .seed (len $contours))) (dict "font" $glyphs "size" 1700 "x" 330 "y" -330 "color" (printf "%s26" $t.fg))) -}}
 {{- $textX := 72 -}}
 {{- with .name -}}
   {{- $avatar := (partial "wrapped-rect.html" (dict "color" $t.sub "w" 112 "h" 112)).Filter (images.Mask (resources.Get "wrapped/circle.png")) -}}

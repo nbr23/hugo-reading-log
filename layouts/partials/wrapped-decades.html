@@ -17,25 +17,8 @@
     {{- $columns = $columns | append (dict "key" $key "label" (printf "%ds" .) "books" (index $buckets $key | default slice)) -}}
   {{- end -}}
 {{- end -}}
-{{- $max := 1 -}}
-{{- range $columns }}{{ $max = math.Max $max (len .books) }}{{ end -}}
-<div class="decades-box"><ol class="decades" style="--cols: {{ len $columns }}; --max: {{ int $max }}">
-{{- range $c, $column := $columns }}
-  {{- $n := len .books }}
-  <li class="decade reveal" style="--i: {{ add $c 2 }}">
-    {{- if $n }}
-    <a href="{{ printf "%s#%s" $.log (querify "year" $.year "decade" .key) }}" aria-label="{{ if eq .label "Earlier" }}Before {{ $cutoff }}{{ else }}{{ .label }}{{ end }}: {{ $n }} book{{ if ne $n 1 }}s{{ end }}">
-      <span class="decade-count">{{ $n }}</span>
-      <span class="decade-covers" style="--n: {{ $n }}">
-      {{- range $i, $book := .books }}
-        <span class="decade-cover" style="--at: {{ $i }}">{{ partial "wrapped-tile.html" (dict "book" $book "base" $.base "size" "120x180") }}</span>
-      {{- end }}
-      </span>
-      <span class="decade-label">{{ .label }}</span>
-    </a>
-    {{- else }}
-    <span class="decade-label">{{ .label }}</span>
-    {{- end }}
-  </li>
-{{- end }}
-</ol></div>
+{{- $items := slice -}}
+{{- range $columns -}}
+  {{- $items = $items | append (merge . (dict "name" (cond (eq .label "Earlier") (printf "Before %d" $cutoff) .label) "href" (printf "%s#%s" $.log (querify "year" $.year "decade" .key)))) -}}
+{{- end -}}
+{{ partial "wrapped-columns.html" (dict "columns" $items "base" .base) }}

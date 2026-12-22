@@ -1,0 +1,21 @@
+{{- $authors := .authors -}}
+{{- $n := .n -}}
+{{- $books := .books -}}
+{{- $top := first $n $authors -}}
+{{- $cutTie := dict -}}
+{{- if gt (len $authors) $n -}}
+  {{- $cut := (index $authors $n).count -}}
+  {{- if eq (index $authors (sub $n 1)).count $cut -}}
+    {{- with where $authors "count" ">" $cut -}}
+      {{- $top = . -}}
+      {{- $cutTie = dict "count" $cut "authors" (len (where $authors "count" $cut)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $ranked := slice -}}
+{{- range $author := $top -}}
+  {{- $theirs := slice -}}
+  {{- range $books }}{{ if in .authors $author.name }}{{ $theirs = $theirs | append . }}{{ end }}{{ end -}}
+  {{- $ranked = $ranked | append (merge $author (dict "rank" (add 1 (len (where $authors "count" ">" $author.count))) "books" $theirs)) -}}
+{{- end -}}
+{{- return dict "authors" $ranked "cutTie" $cutTie -}}

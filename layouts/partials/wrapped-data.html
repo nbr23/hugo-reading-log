@@ -37,48 +37,21 @@
   {{- range index $data $year -}}
     {{- if .hidden }}{{ continue }}{{ end -}}
     {{- $order = add $order 1 -}}
-    {{- $title := .title | replaceRE "'" "’" -}}
-    {{- $bookAuthors := slice -}}
-    {{- $bookKeys := dict -}}
-    {{- $bookCountries := dict -}}
-    {{- range .authors -}}
-      {{- $name := index $authorData.names (lower .) -}}
+    {{- $book := partial "wrapped-book.html" (dict "book" . "order" $order) -}}
+    {{- range $name := $book.authors -}}
       {{- $key := lower $name -}}
-      {{- if isset $bookKeys $key }}{{ continue }}{{ end -}}
-      {{- $bookKeys = merge $bookKeys (dict $key true) -}}
-      {{- $bookAuthors = $bookAuthors | append $name -}}
-      {{- $entry := index $authors $key | default (dict "name" $name "display" ($name | replaceRE "'" "’") "count" 0) -}}
-      {{- $authors = merge $authors (dict $key (dict "name" $entry.name "display" $entry.display "count" (add $entry.count 1) "new" (not (isset $knownAuthors $key)) "placed" (gt (len (index $authorCountries $name | default slice)) 0))) -}}
-      {{- range index $authorCountries $name -}}
-        {{- $bookCountries = merge $bookCountries (dict . true) -}}
-      {{- end -}}
+      {{- $entry := index $authors $key | default (dict "count" 0) -}}
+      {{- $authors = merge $authors (dict $key (dict "name" $name "display" ($name | replaceRE "'" "’") "count" (add $entry.count 1) "new" (not (isset $knownAuthors $key)) "placed" (gt (len (index $authorCountries $name | default slice)) 0))) -}}
     {{- end -}}
-    {{- range $country, $_ := $bookCountries -}}
+    {{- range $country, $_ := $book.countries -}}
       {{- $entry := index $countries $country | default (dict "count" 0) -}}
       {{- $countries = merge $countries (dict $country (dict "name" $country "count" (add $entry.count 1) "flag" (index $flags $country | default "") "new" (not (isset $knownCountries $country)))) -}}
     {{- end -}}
-    {{- range .type -}}
-      {{- $typeCounts = merge $typeCounts (dict . (add (index $typeCounts . | default 0) 1)) -}}
-    {{- end -}}
-    {{- range .tags -}}
-      {{- $tagCounts = merge $tagCounts (dict . (add (index $tagCounts . | default 0) 1)) -}}
-    {{- end -}}
-    {{- with .published -}}
-      {{- $published = $published | append (int .) -}}
-    {{- end -}}
-    {{- $bookPages := int (.pages | default 0) -}}
-    {{- $pages = add $pages $bookPages -}}
-    {{- $rating := int (.rating | default 0) -}}
-    {{- $books = $books | append (dict
-      "title" $title
-      "authors" $bookAuthors
-      "byline" (delimit $bookAuthors ", " | replaceRE "'" "’")
-      "published" (int (.published | default 0))
-      "pages" $bookPages
-      "cover" (.cover | default "")
-      "rating" $rating
-      "order" $order
-    ) -}}
+    {{- range $book.type }}{{ $typeCounts = merge $typeCounts (dict . (add (index $typeCounts . | default 0) 1)) }}{{ end -}}
+    {{- range $book.tags }}{{ $tagCounts = merge $tagCounts (dict . (add (index $tagCounts . | default 0) 1)) }}{{ end -}}
+    {{- with $book.published }}{{ $published = $published | append . }}{{ end -}}
+    {{- $pages = add $pages $book.pages -}}
+    {{- $books = $books | append $book -}}
   {{- end -}}
   {{- $count := len $books -}}
   {{- if not $count }}{{ continue }}{{ end -}}
@@ -90,23 +63,7 @@
   {{- with $authorList }}{{ $best = (index . 0).count }}{{ end -}}
   {{- $leaders := where $authorList "count" $best -}}
   {{- $newAuthors := where $authorList "new" true -}}
-  {{- $topAuthors := first $topN $authorList -}}
-  {{- $cutTie := dict -}}
-  {{- if gt (len $authorList) $topN -}}
-    {{- $cutCount := (index $authorList $topN).count -}}
-    {{- if eq (index $authorList (sub $topN 1)).count $cutCount -}}
-      {{- with where $authorList "count" ">" $cutCount -}}
-        {{- $topAuthors = . -}}
-        {{- $cutTie = dict "count" $cutCount "authors" (len (where $authorList "count" $cutCount)) -}}
-      {{- end -}}
-    {{- end -}}
-  {{- end -}}
-  {{- $rankedAuthors := slice -}}
-  {{- range $author := $topAuthors -}}
-    {{- $theirs := slice -}}
-    {{- range $books }}{{ if in .authors $author.name }}{{ $theirs = $theirs | append . }}{{ end }}{{ end -}}
-    {{- $rankedAuthors = $rankedAuthors | append (merge $author (dict "rank" (add 1 (len (where $authorList "count" ">" $author.count))) "books" $theirs)) -}}
-  {{- end -}}
+  {{- $top := partial "wrapped-top-authors.html" (dict "authors" $authorList "n" $topN "books" $books) -}}
 
   {{- $countryList := slice -}}
   {{- range $countries }}{{ $countryList = $countryList | append . }}{{ end -}}
@@ -238,11 +195,12 @@
     "pagesKnown" (len $paged)
     "longest" $longest
     "shortest" $shortest
+    "days" $days
     "booksEvery" (div (float $days) $count)
     "pagesPerDay" (div (float $pages) $days)
     "authorCount" (len $authorList)
-    "topAuthors" $rankedAuthors
-    "cutTie" $cutTie
+    "topAuthors" $top.authors
+    "cutTie" $top.cutTie
     "leaders" $leaders
     "best" $best
     "newAuthors" $newAuthors

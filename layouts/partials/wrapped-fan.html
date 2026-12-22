@@ -1,0 +1,11 @@
+{{- with first 5 .books }}
+{{- $fan := slice (dict "order" 3 "rot" 0 "lift" 0 "z" 3) (dict "order" 2 "rot" -7 "lift" 1 "z" 2) (dict "order" 4 "rot" 7 "lift" 1 "z" 2) (dict "order" 1 "rot" -14 "lift" 3 "z" 1) (dict "order" 5 "rot" 14 "lift" 3 "z" 1) }}
+<ul class="fan" aria-hidden="true">
+  {{- range $i, $book := . }}
+    {{- $spot := index $fan $i }}
+    {{- with partial "wrapped-web-cover.html" (dict "url" $book.cover "base" $.base "size" "300x450") }}
+  <li class="fan-item reveal" style="--i: {{ add $i 3 }}; --rot: {{ $spot.rot }}deg; --lift: {{ $spot.lift }}rem; order: {{ $spot.order }}; z-index: {{ $spot.z }}"><img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="eager" /></li>
+    {{- end }}
+  {{- end }}
+</ul>
+{{- end }}

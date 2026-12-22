@@ -1,8 +1,10 @@
 {{- if ne .Site.Params.wrappedEnabled false -}}
+  {{- $count := 0 -}}
   {{- range $year, $books := hugo.Data.reading_log -}}
     {{- if not (findRE `^\d{4}$` $year) }}{{ continue }}{{ end -}}
     {{- $visible := where $books "hidden" "!=" true -}}
     {{- if $visible -}}
+      {{- $count = add $count 1 -}}
       {{- $.AddPage (dict
         "path" $year
         "kind" "page"
@@ -10,5 +12,14 @@
         "params" (dict "year" $year)
       ) -}}
     {{- end -}}
+  {{- end -}}
+  {{- if gt $count 1 -}}
+    {{- $.AddPage (dict
+      "path" "all"
+      "kind" "page"
+      "title" "All time"
+      "layout" "all"
+      "params" (dict "all" true)
+    ) -}}
   {{- end -}}
 {{- end -}}

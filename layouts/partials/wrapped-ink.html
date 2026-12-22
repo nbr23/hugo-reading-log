@@ -1,0 +1,2 @@
+{{- $colors := (partial "wrapped-rect.html" (dict "color" .bg "w" 8 "h" 8)).Colors -}}
+{{- return (cond (gt (index $colors 0).Luminance 0.179) "#000000" "#ffffff") -}}

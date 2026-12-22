@@ -1,7 +1,7 @@
 {{- $n := len .books -}}
-{{- $gap := 6 -}}
+{{- $gap := cond (gt $n 60) 3 6 -}}
 {{- $fit := dict "w" 0.0 "cols" 1 -}}
-{{- range seq 4 -}}
+{{- range seq (cond (gt $n 60) 8 4) -}}
   {{- $rows := . -}}
   {{- $cols := int (math.Ceil (div (float $n) $rows)) -}}
   {{- $byWidth := div (float (sub $.w (mul $gap (sub $cols 1)))) $cols -}}

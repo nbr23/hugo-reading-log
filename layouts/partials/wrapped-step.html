@@ -1,0 +1,4 @@
+{{- $new := len .new -}}
+{{- $names := delimit (first 4 (sort .new)) ", " " and " -}}
+{{- if gt $new 4 }}{{ $names = printf "%s and %d more" (delimit (first 4 (sort .new)) ", ") (sub $new 4) }}{{ end -}}
+{{- return (printf "%s added %s." .year (cond (gt $new 0) $names "nowhere new")) -}}

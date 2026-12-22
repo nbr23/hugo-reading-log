@@ -1,0 +1,9 @@
+<ul class="favourites" style="--n: {{ len .books }}">
+{{- range $i, $book := first 6 .books }}
+  <li class="reveal" style="--i: {{ add (mul $i 2) 3 }}">
+    {{ partial "wrapped-tile.html" (dict "book" . "base" $.base "size" "300x450") }}
+    <p class="favourite-title">{{ .title }}</p>
+    <p class="callout-meta">{{ .byline }}</p>
+  </li>
+{{- end }}
+</ul>

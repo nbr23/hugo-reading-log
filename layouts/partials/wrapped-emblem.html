@@ -8,11 +8,12 @@
 {{- $motto := printf "%s · %s · " (upper .title) .year -}}
 {{- $times := int (math.Max 1 (math.Round (div 62.0 (strings.RuneCount $motto)))) -}}
 {{- $size := math.Min 26 (div 1530.0 (mul $times (strings.RuneCount $motto))) -}}
+{{- $track := printf "emblem-track-%s" .year -}}
 <svg class="emblem reveal" style="--i: 2" viewBox="-204 -204 408 408" aria-hidden="true">
   <g class="emblem-ring">
     <path class="emblem-fg" d="{{ $seal }}Z"/>
-    <path id="emblem-track" fill="none" d="M0 154A154 154 0 0 1 0 -154A154 154 0 0 1 0 154"/>
-    <text class="emblem-motto" font-size="{{ printf "%.1f" $size }}"><textPath href="#emblem-track" textLength="950" lengthAdjust="spacing">{{ strings.Repeat $times $motto }}</textPath></text>
+    <path id="{{ $track }}" fill="none" d="M0 154A154 154 0 0 1 0 -154A154 154 0 0 1 0 154"/>
+    <text class="emblem-motto" font-size="{{ printf "%.1f" $size }}"><textPath href="#{{ $track }}" textLength="950" lengthAdjust="spacing">{{ strings.Repeat $times $motto }}</textPath></text>
   </g>
   <circle class="emblem-bg" r="140"/>
   <g class="emblem-icon">

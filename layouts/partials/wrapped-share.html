@@ -14,7 +14,7 @@
   <div class="share-primary">
     <button type="button" class="share-btn share-btn-primary" data-share-native hidden>Share</button>
     {{- with .image }}
-    <a class="share-btn share-btn-primary" href="{{ .RelPermalink }}" download="{{ $.filename }}" data-share-download>Download image</a>
+    <a class="share-btn share-btn-primary" href="{{ .RelPermalink }}" download="{{ printf "%s-%s" $.prefix (path.Base .RelPermalink) }}" data-share-download>Download image</a>
     {{- end }}
     <button type="button" class="share-btn" data-share-copy data-done="Link copied">Copy link</button>
   </div>

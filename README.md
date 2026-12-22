@@ -185,13 +185,20 @@ into the log with the shareable-link filters above. "New" follows the Stats tab:
 countries from "Previously…" count as already known. When a number is incomplete (the current
 year, books without `pages`, authors without a known country) the page says so.
 
+With two years or more, `/wrapped/all/` wraps up the whole log: every book in one chart, the pages
+stacked year by year, the all-time top authors, the regulars and the years they came back, a map
+that fills in one year at a time (with buttons to jump to a year), how the genres shifted, records,
+each year's persona, all the favourites, and its own share images. Its totals include books from
+"Previously…", so they match the log; daily and per-book averages only use dated years.
+
 The persona is the year's most distinctive trait, each measured against a threshold: one
 author's share of the books (Loyalist), first-time authors (Explorer), countries
 (Globetrotter), median publication age (Time Traveller), books published that year (Early
 Adopter), the top tag (Specialist), average length (Marathoner) or pace (Bookworm), falling
 back to The Eclectic.
 
-Hugo also renders these images for every year at build time, published next to the page:
+Hugo also renders these images for every year, and for the all-time page (without a persona), at
+build time, published next to the page:
 
 | File | Size | Used for |
 |------|------|----------|

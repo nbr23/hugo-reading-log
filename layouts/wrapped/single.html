@@ -38,17 +38,7 @@
       <p class="note reveal" style="--i: 3">The year isn’t over yet. These numbers run to {{ now.Format "2 January" }}.</p>
       {{- end }}
     </div>
-    {{- with first 5 $s.highlights }}
-    {{- $fan := slice (dict "order" 3 "rot" 0 "lift" 0 "z" 3) (dict "order" 2 "rot" -7 "lift" 1 "z" 2) (dict "order" 4 "rot" 7 "lift" 1 "z" 2) (dict "order" 1 "rot" -14 "lift" 3 "z" 1) (dict "order" 5 "rot" 14 "lift" 3 "z" 1) }}
-    <ul class="fan" aria-hidden="true">
-      {{- range $i, $book := . }}
-        {{- $spot := index $fan $i }}
-        {{- with partial "wrapped-web-cover.html" (dict "url" $book.cover "base" $base "size" "300x450") }}
-      <li class="fan-item reveal" style="--i: {{ add $i 3 }}; --rot: {{ $spot.rot }}deg; --lift: {{ $spot.lift }}rem; order: {{ $spot.order }}; z-index: {{ $spot.z }}"><img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="eager" /></li>
-        {{- end }}
-      {{- end }}
-    </ul>
-    {{- end }}
+    {{ partial "wrapped-fan.html" (dict "books" $s.highlights "base" $base) }}
     <p class="scroll-hint" aria-hidden="true">Scroll</p>
   </section>
 
@@ -144,15 +134,7 @@
     {{- if gt $s.best 1 }}
       {{- $starred := le (len $s.leaders) 2 }}
       <p class="eyebrow reveal">Top author{{ if gt (len $s.topAuthors) 1 }}s{{ end }}</p>
-      <ol class="ranking{{ if eq (len $s.leaders) 2 }} has-tie{{ end }}">
-        {{- range $i, $a := $s.topAuthors }}
-        {{- $star := and $starred (eq $a.rank 1) }}
-        <li class="reveal{{ if $star }} is-star{{ end }}" style="--i: {{ add $i 1 }}"><a href="{{ printf "%s#%s" $log (querify "year" $year "author" $a.name) }}"><span class="ranking-pos">{{ $a.rank }}</span><span class="ranking-name">{{ $a.display }}</span><span class="ranking-covers" aria-hidden="true">{{ range sort $a.books "order" "desc" }}<span class="ranking-cover">{{ partial "wrapped-tile.html" (dict "book" . "base" $base "size" (cond $star "300x450" "120x180")) }}</span>{{ end }}</span><span class="ranking-count">{{ $a.count }} book{{ if ne $a.count 1 }}s{{ end }}</span></a></li>
-        {{- end }}
-      </ol>
-      {{- with $s.cutTie }}
-      <p class="note reveal" style="--i: 6">Then {{ .authors }} authors tied at {{ .count }} book{{ if ne .count 1 }}s{{ end }} each.</p>
-      {{- end }}
+      {{ partial "wrapped-ranking.html" (dict "authors" $s.topAuthors "leaders" (len $s.leaders) "cutTie" $s.cutTie "year" $year "log" $log "base" $base) }}
       {{- if eq (len $s.leaders) 1 }}
         {{- $lead := index $s.leaders 0 }}
       <p class="fact reveal" style="--i: 6">{{ $lead.display }}, impossible to put down: {{ math.Round (div (mul 100.0 $s.best) $s.count) }}% of the year’s books.</p>
@@ -376,7 +358,12 @@
         {{- end }}
         {{- end }}
       </div>
-      {{ partial "wrapped-years.html" (dict "summaries" $summaries "year" $year "pages" $siblings) }}
+      <div>
+        {{ partial "wrapped-years.html" (dict "summaries" $summaries "year" $year "pages" $siblings) }}
+        {{- range where $siblings "Params.all" true }}
+        <p class="history-more reveal" style="--i: 6"><a href="{{ .RelPermalink }}">All {{ len $summaries }} years, wrapped</a></p>
+        {{- end }}
+      </div>
     </div>
   </section>
   {{- end }}
@@ -391,15 +378,7 @@
         <p class="persona reveal" style="--i: 1">{{ if eq (len .) 1 }}The one to read{{ else }}The ones to read{{ end }}</p>
         <p class="fact reveal" style="--i: 2">{{ if eq (len .) 1 }}The only one{{ else }}{{ len . }}{{ end }} of {{ $s.count }} books to get top marks.</p>
       </div>
-      <ul class="favourites" style="--n: {{ len . }}">
-        {{- range $i, $book := first 6 . }}
-        <li class="reveal" style="--i: {{ add (mul $i 2) 3 }}">
-          {{ partial "wrapped-tile.html" (dict "book" . "base" $base "size" "300x450") }}
-          <p class="favourite-title">{{ .title }}</p>
-          <p class="callout-meta">{{ .byline }}</p>
-        </li>
-        {{- end }}
-      </ul>
+      {{ partial "wrapped-favourites.html" (dict "books" . "base" $base) }}
     </div>
   </section>
   {{- end }}
@@ -456,18 +435,9 @@
       <p class="eyebrow reveal">That’s a wrap</p>
       <h2 class="share-title reveal" id="wrapped-share-title" style="--i: 1">Share {{ if $s.current }}the year so far{{ else }}the year{{ end }}</h2>
       <div class="share-layout" data-cards>
-        <fieldset class="cards reveal" style="--i: 2">
-          <legend class="visually-hidden">Image to share</legend>
-          {{- range $i, $c := $w.images.cards }}
-          <label class="card" style="--tall: {{ printf "%.3f" (div (mul 0.5625 .preview.Height) .preview.Width) }}">
-            <input class="visually-hidden" type="radio" name="card" value="{{ .key }}" data-image="{{ .image.RelPermalink }}" data-filename="{{ printf "reading-wrapped-%s-%s" $year (path.Base .image.RelPermalink) }}"{{ if not $i }} checked{{ end }} />
-            <img src="{{ .preview.RelPermalink }}" width="{{ .preview.Width }}" height="{{ .preview.Height }}" alt="{{ .alt }}" loading="lazy" />
-            <span class="card-label">{{ .label }}</span>
-          </label>
-          {{- end }}
-        </fieldset>
+        {{ partial "wrapped-cards.html" (dict "cards" $w.images.cards "prefix" (printf "reading-wrapped-%s" $year)) }}
         <div class="reveal" style="--i: 3">
-          {{- partial "wrapped-share.html" (dict "url" .Permalink "text" $w.share "title" $w.title "image" (index $w.images.cards 0).image "filename" (printf "reading-wrapped-%s-%s" $year (path.Base (index $w.images.cards 0).image.RelPermalink))) }}
+          {{- partial "wrapped-share.html" (dict "url" .Permalink "text" $w.share "title" $w.title "image" (index $w.images.cards 0).image "prefix" (printf "reading-wrapped-%s" $year)) }}
           <p class="share-more"><a href="{{ printf "%s#%s" $log (querify "year" $year) }}">Every book from {{ $year }}</a> · <a href="{{ .CurrentSection.RelPermalink }}">Other years</a></p>
         </div>
       </div>

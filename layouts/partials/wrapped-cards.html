@@ -1,0 +1,10 @@
+<fieldset class="cards reveal" style="--i: 2">
+  <legend class="visually-hidden">Image to share</legend>
+  {{- range $i, $c := .cards }}
+  <label class="card" style="--tall: {{ printf "%.3f" (div (mul 0.5625 .preview.Height) .preview.Width) }}">
+    <input class="visually-hidden" type="radio" name="card" value="{{ .key }}" data-image="{{ .image.RelPermalink }}" data-filename="{{ printf "%s-%s" $.prefix (path.Base .image.RelPermalink) }}"{{ if not $i }} checked{{ end }} />
+    <img src="{{ .preview.RelPermalink }}" width="{{ .preview.Width }}" height="{{ .preview.Height }}" alt="{{ .alt }}" loading="lazy" />
+    <span class="card-label">{{ .label }}</span>
+  </label>
+  {{- end }}
+</fieldset>

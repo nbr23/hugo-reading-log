@@ -1,15 +1,20 @@
+{{- $items := .items -}}
+{{- if not $items -}}
+  {{- $items = slice -}}
+  {{- range sort (where .books "pages" ">" 0) "order" "asc" -}}
+    {{- $items = $items | append (merge (partialCached "wrapped-spine.html" .cover .cover) (dict "title" .title "pages" .pages "order" .order)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $n := len $items -}}
 <div class="stack-box" aria-hidden="true">
   <p class="stack-ruler reveal" style="--i: 6"><span>{{ .height }}</span></p>
-  <ol class="stack">
-  {{- $paged := where .books "pages" ">" 0 }}
-  {{- $n := len $paged }}
-  {{- range $i, $book := sort $paged "order" "asc" }}
-    {{- $spine := partialCached "wrapped-spine.html" $book.cover $book.cover }}
-    {{- $share := div (float $book.pages) $.pages }}
-    {{- $wobble := mul $book.order 0.618034 }}
+  <ol class="stack{{ if .items }} is-years{{ end }}">
+  {{- range $i, $item := $items }}
+    {{- $share := div (float $item.pages) $.pages }}
+    {{- $wobble := mul $item.order 0.618034 }}
     {{- $wobble = sub $wobble (math.Floor $wobble) }}
-    <li style="--pages: {{ $book.pages }}; --share: {{ printf "%.4f" $share }}; --inset: {{ printf "%.1f" (mul 9 $wobble) }}%; --i: {{ sub $n $i }}; background: {{ $spine.bg | safeCSS }}; color: {{ $spine.ink | safeCSS }}">
-      {{- if ge $share 0.026 }}<span class="spine-title{{ if lt $share 0.038 }} is-thin{{ end }}">{{ $book.title }}</span>{{ end -}}
+    <li style="--pages: {{ $item.pages }}; --share: {{ printf "%.4f" $share }}; --inset: {{ printf "%.1f" (mul 9 $wobble) }}%; --i: {{ sub $n $i }}; background: {{ $item.bg | safeCSS }}; color: {{ $item.ink | safeCSS }}">
+      {{- if ge $share 0.026 }}<span class="spine-title{{ if lt $share 0.038 }} is-thin{{ end }}">{{ $item.title }}</span>{{ end -}}
     </li>
   {{- end }}
   </ol>
