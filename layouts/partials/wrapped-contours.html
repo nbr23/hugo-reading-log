@@ -24,6 +24,6 @@
     {{- $next := index $points (mod (add $i 1) $steps) -}}
     {{- $d = printf "%sQ%.0f %.0f %.0f %.0f" $d $p.x $p.y (div (add $p.x $next.x) 2) (div (add $p.y $next.y) 2) -}}
   {{- end -}}
-  <path pathLength="1" d="{{ $d }}Z"/>
+  <path d="{{ $d }}Z"/>
 {{- end -}}
 </g></svg>

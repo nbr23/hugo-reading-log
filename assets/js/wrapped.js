@@ -83,9 +83,9 @@
   var current = -1;
 
   var topbar = document.querySelector('.topbar');
-  var tinted = null;
 
-  function slideAt(line) {
+  function currentIndex() {
+    var line = window.innerHeight * 0.4;
     var index = 0;
     slides.forEach(function(slide, i) {
       if (slide.getBoundingClientRect().top <= line) index = i;
@@ -93,39 +93,44 @@
     return index;
   }
 
-  function currentIndex() {
-    return slideAt(window.innerHeight * 0.4);
+  function tintTopbar(slide) {
+    [topbar, progress].forEach(function(bar) {
+      if (!bar) return;
+      bar.style.setProperty('--seg', slide.style.getPropertyValue('--sub'));
+      bar.style.setProperty('--seg-bg', slide.style.getPropertyValue('--bg'));
+    });
   }
 
-  function tintTopbar() {
-    var line = topbar ? topbar.getBoundingClientRect().bottom : 0;
-    var under = slides[slideAt(line)];
-    if (under === tinted) return;
-    tinted = under;
-    var style = getComputedStyle(under);
-    document.documentElement.style.setProperty('--seg', style.getPropertyValue('--sub').trim());
-    document.documentElement.style.setProperty('--seg-bg', style.getPropertyValue('--bg').trim());
-  }
-
-  function track() {
-    tintTopbar();
-    var index = currentIndex();
+  function track(slide) {
+    var index = slides.indexOf(slide);
     if (index === current) return;
     current = index;
     segments.forEach(function(segment, i) { segment.classList.toggle('is-done', i <= index); });
   }
 
-  var ticking = false;
-  window.addEventListener('scroll', function() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function() {
-      ticking = false;
-      track();
-    });
-  }, { passive: true });
-  window.addEventListener('resize', track);
-  track();
+  function watchLine(y, onCross) {
+    var line = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) onCross(entry.target);
+      });
+    }, { rootMargin: -y + 'px 0px ' + (y + 1 - window.innerHeight) + 'px 0px' });
+    slides.forEach(function(slide) { line.observe(slide); });
+    return line;
+  }
+
+  var lines = [];
+  var watchedHeight = 0;
+  function watchLines() {
+    if (!('IntersectionObserver' in window) || window.innerHeight === watchedHeight) return;
+    watchedHeight = window.innerHeight;
+    lines.forEach(function(line) { line.disconnect(); });
+    lines = [
+      watchLine(topbar ? Math.round(topbar.getBoundingClientRect().bottom) : 0, tintTopbar),
+      watchLine(Math.round(watchedHeight * 0.4), track)
+    ];
+  }
+  window.addEventListener('resize', watchLines);
+  watchLines();
 
   var keySteps = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 };
   document.addEventListener('keydown', function(e) {

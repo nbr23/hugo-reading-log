@@ -139,7 +139,6 @@ button:focus-visible {
   fill: none;
   stroke: color-mix(in srgb, var(--fg) 17%, transparent);
   stroke-width: 2.5;
-  stroke-dasharray: 1;
   translate: -62% -50%;
 }
 .slide:nth-of-type(3n + 2) .contours {
@@ -1597,13 +1596,6 @@ html:not(.js) .atlas-steps {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .js .contours {
-    stroke-dashoffset: 1;
-    transition: stroke-dashoffset 2.6s cubic-bezier(0.3, 0, 0.2, 1);
-  }
-  .js .is-visible .contours {
-    stroke-dashoffset: 0;
-  }
   .js .pile li {
     translate: 0 -120svh;
     transition: translate 0.75s cubic-bezier(0.35, 0.1, 0.45, 1.12);

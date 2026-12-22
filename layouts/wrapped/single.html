@@ -419,7 +419,7 @@
           {{- $img := "" }}
           {{- with $book.cover }}{{ $img = partial "wrapped-web-cover.html" (dict "url" . "base" $base "size" "300x450") }}{{ end }}
           {{- with $img }}
-          <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $book.title }} by {{ $book.byline }}" loading="lazy" />
+          <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $book.title }} by {{ $book.byline }}" decoding="async" loading="lazy" />
           {{- else }}
           <div class="wall-tile"><span class="wall-title">{{ $book.title }}</span><span class="wall-by">{{ $book.byline }}</span></div>
           {{- end }}
