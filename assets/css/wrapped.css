@@ -1320,6 +1320,9 @@ html:not(.js) .atlas-steps {
   border-radius: 999px;
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
+.share-btn[hidden] {
+  display: none;
+}
 .share-btn {
   padding: 0.85rem 1.4rem;
   border: 2px solid var(--sub);
