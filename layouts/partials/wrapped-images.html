@@ -45,8 +45,12 @@
 {{- $f = $f | append (images.Text "Reading Wrapped" (dict "font" $bold "size" 34 "x" 72 "y" 1290 "aligny" "center" "color" $t.sub)) -}}
 {{- $f = $f | append (images.Text .url (dict "font" $medium "size" 28 "x" 1008 "y" 1290 "alignx" "right" "aligny" "center" "color" $t.sub)) -}}
 {{- $card := (partial "wrapped-rect.html" (dict "color" $t.bg "w" $w "h" $h)).Filter $f -}}
-{{- $story := $card | resources.Copy (printf "%sstory.png" .base) -}}
-{{- $preview := $card.Process "resize 720x jpg q88" | resources.Copy (printf "%sstory-preview.jpg" .base) -}}
+{{- $post := dict
+  "key" "post"
+  "label" "Post"
+  "image" ($card | resources.Copy (printf "%spost.png" .base))
+  "preview" ($card.Process "resize 400x jpg q85" | resources.Copy (printf "%spost-preview.jpg" .base))
+-}}
 
 {{- $w = 1200 -}}
 {{- $h = 630 -}}
@@ -75,4 +79,21 @@
 {{- $alt := printf "%s: %s books, %s authors, %d countries." .title (lang.FormatNumber 0 $s.count) (lang.FormatNumber 0 $s.authorCount) $s.countryCount -}}
 {{- if $s.pagesKnown }}{{ $alt = printf "%s %s pages." $alt (lang.FormatNumber 0 $s.pages) }}{{ end -}}
 {{- $alt = printf "%s %s" $alt (delimit .lines " ") -}}
-{{- return dict "story" $story "preview" $preview "og" $og "alt" $alt -}}
+{{- $post = merge $post (dict "alt" $alt) -}}
+
+{{- $frame := dict "name" $name "host" .host "url" .url "year" $s.year "base" .base -}}
+{{- $cards := slice
+  (partial "wrapped-card.html" (merge $frame (dict "key" "story" "label" "Story" "photo" true "tone" $t "alt" $alt "filters" (partial "wrapped-card-story.html" (dict "summary" $s "tone" $t "stats" $stats "lines" .lines "persona" .persona)))))
+  $post
+-}}
+{{- $tone := index .tones 0 -}}
+{{- $cards = $cards | append (partial "wrapped-card.html" (merge $frame (dict "key" "persona" "label" "Persona" "tone" $tone "alt" (printf "%s reading persona: %s. %s" $s.year .persona.title .persona.detail) "filters" (partial "wrapped-card-persona.html" (dict "persona" .persona "year" $s.year "tone" $tone))))) -}}
+{{- if $s.countries -}}
+  {{- $tone = index .tones 2 -}}
+  {{- $cards = $cards | append (partial "wrapped-card.html" (merge $frame (dict "key" "map" "label" "Map" "tone" $tone "alt" (printf "World map of authors read in %s: %d countries, %d of them new." $s.year $s.countryCount (len $s.newCountries)) "filters" (partial "wrapped-card-map.html" (dict "summary" $s "tone" $tone))))) -}}
+{{- end -}}
+{{- if and (gt $s.best 1) (le (len $s.leaders) 2) -}}
+  {{- $tone = index .tones 4 -}}
+  {{- $cards = $cards | append (partial "wrapped-card.html" (merge $frame (dict "key" "author" "label" "Top author" "photo" true "tone" $tone "alt" (printf "Most read in %s: %s, with %d books%s." $s.year (delimit (apply $s.leaders "index" "." "display") " and ") $s.best (cond (gt (len $s.leaders) 1) " each" "")) "filters" (partial "wrapped-card-author.html" (dict "summary" $s "tone" $tone))))) -}}
+{{- end -}}
+{{- return dict "og" $og "alt" $alt "cards" $cards -}}

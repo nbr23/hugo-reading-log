@@ -121,6 +121,31 @@
     slides.forEach(reveal);
   }
 
+  document.querySelectorAll('[data-cards]').forEach(function(picker) {
+    var share = picker.querySelector('.share');
+    var download = picker.querySelector('[data-share-download]');
+
+    function pick(input) {
+      input.checked = true;
+      share.setAttribute('data-share-image', input.getAttribute('data-image'));
+      download.href = input.getAttribute('data-image');
+      download.setAttribute('download', input.getAttribute('data-filename'));
+      if (share.closest('.is-visible')) loadShareFile(share);
+    }
+
+    picker.addEventListener('change', function(e) { pick(e.target); });
+    var restored = picker.querySelector('input:checked');
+    if (restored) pick(restored);
+    document.querySelectorAll('.share-jump').forEach(function(link) {
+      link.addEventListener('click', function() {
+        var input = picker.querySelector('input[value="' + link.getAttribute('data-card') + '"]');
+        if (!input) return;
+        pick(input);
+        input.parentElement.parentElement.scrollLeft = input.parentElement.offsetLeft;
+      });
+    });
+  });
+
   document.querySelectorAll('[data-quiz]').forEach(function(quiz) {
     var options = quiz.querySelectorAll('.quiz-option');
     var result = quiz.querySelector('.quiz-result');
@@ -144,14 +169,13 @@
     var url = share.getAttribute('data-share-url');
     var text = share.getAttribute('data-share-text');
     var title = share.getAttribute('data-share-title');
-    var image = share.getAttribute('data-share-image');
 
     var nativeBtn = share.querySelector('[data-share-native]');
     if (nativeBtn && navigator.share) {
       nativeBtn.hidden = false;
       nativeBtn.addEventListener('pointerenter', function() { loadShareFile(share); });
       nativeBtn.addEventListener('click', function() {
-        var file = shareFiles[image];
+        var file = shareFiles[share.getAttribute('data-share-image')];
         var data = file instanceof File
           ? { files: [file], title: title, text: text + ' ' + url }
           : { title: title, text: text, url: url };

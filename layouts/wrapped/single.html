@@ -16,6 +16,7 @@
 {{- $tones := $w.tones -}}
 {{- $n := 0 -}}
 {{- $contours := `<svg class="contours" viewBox="-560 -560 1120 1120" aria-hidden="true"><use href="#contours"/></svg>` | safeHTML -}}
+{{- $cardKeys := apply $w.images.cards "index" "." "key" -}}
 {{ partial "wrapped-contours.html" $year }}
 <div class="progress" aria-hidden="true"></div>
 <header class="topbar">
@@ -165,6 +166,9 @@
       <p class="fact reveal" style="--i: 3">{{ if gt $s.authorCount 1 }}Not a single one of them twice.{{ else }}Just the one.{{ end }}</p>
     {{- end }}
     </div>
+    {{- if in $cardKeys "author" }}
+    <a class="share-jump" href="#share" data-card="author">Share this</a>
+    {{- end }}
   </section>
 
   {{- if ge $s.binge.count 3 }}
@@ -263,6 +267,9 @@
       <p class="note reveal" style="--i: 6">{{ . }} author{{ if ne . 1 }}s{{ end }} with no known nationality {{ if eq . 1 }}isn’t{{ else }}aren’t{{ end }} counted.</p>
       {{- end }}
     </div>
+    {{- if in $cardKeys "map" }}
+    <a class="share-jump" href="#share" data-card="map">Share this</a>
+    {{- end }}
   </section>
   {{- end }}
 
@@ -419,6 +426,9 @@
       </div>
       {{ partial "wrapped-emblem.html" (dict "key" $w.persona.key "title" $w.persona.title "year" $year) }}
     </div>
+    {{- if in $cardKeys "persona" }}
+    <a class="share-jump" href="#share" data-card="persona">Share this</a>
+    {{- end }}
   </section>
 
   <section class="slide slide-shelf" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="All books">
@@ -440,17 +450,24 @@
     </div>
   </section>
 
-  <section class="slide slide-share" style="{{ partial "wrapped-tone.html" $w.card }}" aria-labelledby="wrapped-share-title">
+  <section class="slide slide-share" id="share" style="{{ partial "wrapped-tone.html" $w.card }}" aria-labelledby="wrapped-share-title">
     {{ $contours }}
     <div class="slide-body">
       <p class="eyebrow reveal">That’s a wrap</p>
       <h2 class="share-title reveal" id="wrapped-share-title" style="--i: 1">Share {{ if $s.current }}the year so far{{ else }}the year{{ end }}</h2>
-      <div class="share-layout">
-        <figure class="card reveal" style="--i: 2">
-          <img src="{{ $w.images.preview.RelPermalink }}" width="{{ $w.images.preview.Width }}" height="{{ $w.images.preview.Height }}" alt="{{ $w.images.alt }}" loading="lazy" />
-        </figure>
-        <div class="share-side reveal" style="--i: 3">
-          {{- partial "wrapped-share.html" (dict "url" .Permalink "text" $w.share "title" $w.title "image" $w.images.story "filename" (printf "reading-wrapped-%s.png" $year)) }}
+      <div class="share-layout" data-cards>
+        <fieldset class="cards reveal" style="--i: 2">
+          <legend class="visually-hidden">Image to share</legend>
+          {{- range $i, $c := $w.images.cards }}
+          <label class="card" style="--tall: {{ printf "%.3f" (div (mul 0.5625 .preview.Height) .preview.Width) }}">
+            <input class="visually-hidden" type="radio" name="card" value="{{ .key }}" data-image="{{ .image.RelPermalink }}" data-filename="{{ printf "reading-wrapped-%s-%s" $year (path.Base .image.RelPermalink) }}"{{ if not $i }} checked{{ end }} />
+            <img src="{{ .preview.RelPermalink }}" width="{{ .preview.Width }}" height="{{ .preview.Height }}" alt="{{ .alt }}" loading="lazy" />
+            <span class="card-label">{{ .label }}</span>
+          </label>
+          {{- end }}
+        </fieldset>
+        <div class="reveal" style="--i: 3">
+          {{- partial "wrapped-share.html" (dict "url" .Permalink "text" $w.share "title" $w.title "image" (index $w.images.cards 0).image "filename" (printf "reading-wrapped-%s-%s" $year (path.Base (index $w.images.cards 0).image.RelPermalink))) }}
           <p class="share-more"><a href="{{ printf "%s#%s" $log (querify "year" $year) }}">Every book from {{ $year }}</a> · <a href="{{ .CurrentSection.RelPermalink }}">Other years</a></p>
         </div>
       </div>

@@ -1,0 +1,11 @@
+{{- $font := resources.Get "fonts/mona-sans-expanded-black.ttf" -}}
+{{- $longest := 1 -}}
+{{- range .lines }}{{ $longest = math.Max $longest (strings.RuneCount .) }}{{ end -}}
+{{- $size := math.Min .size (div 936 (mul $longest 0.64)) -}}
+{{- $f := slice -}}
+{{- $y := sub (float .y) (mul $size 0.355) -}}
+{{- range .lines -}}
+  {{- $f = $f | append (images.Text . (dict "font" $font "size" $size "x" 72 "y" (int $y) "color" $.color)) -}}
+  {{- $y = add $y (mul $size 1.0) -}}
+{{- end -}}
+{{- return dict "filters" $f "bottom" (int (add $y (mul $size 0.355))) -}}

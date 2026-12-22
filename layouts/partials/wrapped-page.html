@@ -28,6 +28,8 @@
 {{- $images := partial "wrapped-images.html" (dict
   "summary" $summary
   "tone" $card
+  "tones" $sequence
+  "persona" $persona
   "base" $base
   "name" (site.Params.wrappedOwner | default "")
   "host" (urls.Parse site.BaseURL).Host

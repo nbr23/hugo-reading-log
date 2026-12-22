@@ -15,11 +15,18 @@
 {{- if gt $fit.cols 1 -}}
   {{- $stepX = add $tw (int (math.Min 16 (div (float (sub $.w (mul $fit.cols $tw))) (sub $fit.cols 1)))) -}}
 {{- end -}}
+{{- $left := .x -}}
+{{- $top := .y -}}
+{{- if .center -}}
+  {{- $rows := math.Ceil (div (float $n) $fit.cols) -}}
+  {{- $left = add .x (div (sub .w (sub (mul $stepX $fit.cols) (sub $stepX $tw))) 2) -}}
+  {{- $top = add .y (div (sub .h (int (sub (mul $rows (add $th $gap)) $gap))) 2) -}}
+{{- end -}}
 {{- $empty := partial "wrapped-rect.html" (dict "color" .empty "w" $tw "h" $th) -}}
 {{- $filters := slice -}}
 {{- range $i, $book := .books -}}
-  {{- $x := add $.x (mul (mod $i $fit.cols) $stepX) -}}
-  {{- $y := add $.y (mul (div $i $fit.cols) (add $th $gap)) -}}
+  {{- $x := add $left (mul (mod $i $fit.cols) $stepX) -}}
+  {{- $y := add $top (mul (div $i $fit.cols) (add $th $gap)) -}}
   {{- $tile := $empty -}}
   {{- with and $book.cover (partialCached "wrapped-cover.html" $book.cover $book.cover) -}}
     {{- $tile = .Fill (printf "%dx%d Center q85" $tw $th) -}}

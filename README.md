@@ -191,16 +191,26 @@ author's share of the books (Loyalist), first-time authors (Explorer), countries
 Adopter), the top tag (Specialist), average length (Marathoner) or pace (Bookworm), falling
 back to The Eclectic.
 
-Hugo also renders two images per year at build time, published next to the page:
+Hugo also renders these images for every year at build time, published next to the page:
 
 | File | Size | Used for |
 |------|------|----------|
 | `og.jpg` | 1200x630 | `og:image` / `twitter:image` link previews |
-| `story.png` | 1080x1350 | Download and native share, 4:5 for feed posts |
+| `story.jpg` | 1080x1920 | The year's numbers, 9:16 for stories |
+| `post.png` | 1080x1350 | The same numbers, 4:5 for feed posts |
+| `persona.png` | 1080x1920 | The reading persona and its emblem |
+| `map.png` | 1080x1920 | The world map and the new countries |
+| `author.jpg` | 1080x1920 | The top author's books; skipped when no author, or more than two, come first |
 
-The share section offers the device share sheet (sharing `story.png` where the browser can
-share files), a download button, copy link, and links to Bluesky, X, Threads, LinkedIn,
-Facebook, WhatsApp, Telegram and Mastodon (which asks for your server once and remembers it).
+The share section lets visitors pick one of them, then offers the device share sheet (sharing the
+picked image where the browser can share files), a download button, copy link, and links to
+Bluesky, X, Threads, LinkedIn, Facebook, WhatsApp, Telegram and Mastodon (which asks for your
+server once and remembers it). The author, map and persona slides link straight to their card.
+
+Hugo can't draw SVG into images, so the map, emblems and contour lines on the cards are glyphs of
+`assets/fonts/wrapped-glyphs.ttf`, which never reaches the browser. After editing
+`data/world_shapes.json` or `data/wrapped_emblems.yaml`, rebuild it with
+`uv run scripts/wrapped_glyphs.py`.
 
 Covers come from each book's `cover`. Remote covers are fetched with `resources.GetRemote` and
 republished under `/wrapped/covers/`, so nothing is hotlinked; a cover that fails to download

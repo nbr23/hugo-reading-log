@@ -11,6 +11,8 @@
 {{- $log := site.Params.logURL | default site.Home.RelPermalink -}}
 {{- $years := sort .Pages "Params.year" "desc" -}}
 {{- $latest := partialCached "wrapped-page.html" (index $years 0) (index $years 0).Params.year -}}
+{{- $base := strings.TrimPrefix site.Home.RelPermalink .RelPermalink -}}
+{{ partial "wrapped-contours.html" $latest.year }}
 <header class="topbar">
   <a class="topbar-link" href="{{ $log }}">Reading log</a>
 </header>
@@ -23,9 +25,16 @@
         {{- range $i, $page := $years }}
           {{- $w := partialCached "wrapped-page.html" $page $page.Params.year }}
         <li class="reveal" style="--i: {{ add $i 2 }}">
-          <a class="year-card" href="{{ $page.RelPermalink }}" style="{{ partial "wrapped-tone.html" $w.card }}">
-            <img src="{{ $w.images.og.RelPermalink }}" width="{{ $w.images.og.Width }}" height="{{ $w.images.og.Height }}" alt="" loading="lazy" />
-            <span class="year-card-text">{{ $w.persona.title }} · {{ $w.lead }}</span>
+          <a class="poster" href="{{ $page.RelPermalink }}" style="{{ partial "wrapped-tone.html" $w.card }}; --turn: {{ mul 47 $i }}deg">
+            <svg class="poster-contours" viewBox="-560 -560 1120 1120" aria-hidden="true"><use href="#contours"/></svg>
+            <span class="poster-year">{{ $w.year }}</span>
+            <span class="poster-fan" aria-hidden="true">
+              {{- range $spot, $book := first 3 $w.summary.highlights }}
+              <span class="poster-cover poster-cover-{{ $spot }}">{{ partial "wrapped-tile.html" (dict "book" $book "base" $base "size" "300x450") }}</span>
+              {{- end }}
+            </span>
+            <span class="poster-persona">{{ $w.persona.title }}</span>
+            <span class="poster-meta">{{ $w.summary.count }} book{{ if ne $w.summary.count 1 }}s{{ end }}{{ with $w.summary.pages }} · {{ lang.FormatNumber 0 . }} pages{{ end }}{{ if $w.summary.current }}, so far{{ end }}</span>
           </a>
         </li>
         {{- end }}

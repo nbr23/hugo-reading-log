@@ -16,44 +16,8 @@
   </g>
   <circle class="emblem-bg" r="140"/>
   <g class="emblem-icon">
-  {{- if eq .key "globetrotter" }}
-    <circle class="emblem-fg" r="92"/>
-    <g class="emblem-line-bg"><ellipse rx="44" ry="92"/><path d="M0-92V92M-92 0H92M-80-46H80M-80 46H80"/></g>
-    <ellipse class="emblem-line-sub" rx="124" ry="34" transform="rotate(-24)"/>
-    <circle class="emblem-sub" r="15" cx="113" cy="-50"/>
-  {{- else if eq .key "loyalist" }}
-    <path class="emblem-fg" d="M0 98C-64 52-104 14-104-32C-104-68-78-90-50-90C-28-90-10-78 0-58C10-78 28-90 50-90C78-90 104-68 104-32C104 14 64 52 0 98Z"/>
-    <path class="emblem-bg" transform="translate(0 -4) scale(.68)" d="M0 98C-64 52-104 14-104-32C-104-68-78-90-50-90C-28-90-10-78 0-58C10-78 28-90 50-90C78-90 104-68 104-32C104 14 64 52 0 98Z"/>
-    <path class="emblem-sub" transform="translate(0 -7) scale(.38)" d="M0 98C-64 52-104 14-104-32C-104-68-78-90-50-90C-28-90-10-78 0-58C10-78 28-90 50-90C78-90 104-68 104-32C104 14 64 52 0 98Z"/>
-  {{- else if eq .key "explorer" }}
-    <circle class="emblem-line-fg" r="98"/>
-    <path class="emblem-line-fg" d="M0-98V-78M0 98V78M-98 0H-78M98 0H78"/>
-    <g transform="rotate(38)"><path class="emblem-fg" d="M0-84L24 0H-24Z"/><path class="emblem-sub" d="M0 84L24 0H-24Z"/><circle class="emblem-bg" r="9"/></g>
-  {{- else if eq .key "time-traveller" }}
-    <path class="emblem-fg" d="M-66-100H66V-80H-66ZM-66 80H66V100H-66Z"/>
-    <path class="emblem-line-fg" d="M-50-80C-50-34-12-20-12 0C-12 20-50 34-50 80M50-80C50-34 12-20 12 0C12 20 50 34 50 80"/>
-    <path class="emblem-sub" d="M-36-40H36C28-22 8-14 6 0H-6C-8-14-28-22-36-40ZM-42 74C-38 50-18 40 0 40C18 40 38 50 42 74Z"/>
-    <path class="emblem-line-sub" d="M0 0V40"/>
-  {{- else if eq .key "early-adopter" }}
-    <path class="emblem-fg" d="M-62 34A62 62 0 0 1 62 34Z"/>
-    <path class="emblem-line-fg" d="M0-52V-94M-44-36L-72-68M44-36L72-68M-74-2L-108-16M74-2L108-16"/>
-    <path class="emblem-line-sub" d="M-108 52H108M-76 74H76M-42 96H42"/>
-  {{- else if eq .key "specialist" }}
-    <circle class="emblem-line-fg" r="98"/><circle class="emblem-fg" r="70"/><circle class="emblem-bg" r="46"/><circle class="emblem-sub" r="24"/>
-    <path class="emblem-line-sub" d="M0 0L84-84M84-84V-112M84-84H112"/>
-  {{- else if eq .key "marathoner" }}
-    <g class="emblem-line-fg"><rect x="-108" y="-72" width="216" height="144" rx="72"/><rect x="-80" y="-44" width="160" height="88" rx="44"/></g>
-    <rect class="emblem-sub" x="-52" y="-16" width="104" height="32" rx="16"/>
-    <path class="emblem-line-sub" d="M20-84V-32"/>
-  {{- else if eq .key "bookworm" }}
-    <path class="emblem-fg" d="M-6-54C-36-74-76-76-106-64V62C-76 50-36 52-6 72ZM6-54C36-74 76-76 106-64V62C76 50 36 52 6 72Z"/>
-    <path class="emblem-worm" d="M-84 22C-62-22-40-22-20 8S24 38 44 2S74-44 90-70"/>
-    <circle class="emblem-bg" r="5" cx="88" cy="-74"/>
-  {{- else }}
-    <circle class="emblem-fg" r="42" cx="-48" cy="-48"/>
-    <rect class="emblem-sub" x="6" y="-90" width="84" height="84"/>
-    <path class="emblem-sub" d="M-90 90L-48 6L-6 90Z"/>
-    <path class="emblem-fg" d="M6 90V6A84 84 0 0 1 90 90Z"/>
+  {{- range index hugo.Data.wrapped_emblems .key }}
+    <path class="emblem-{{ if .stroke }}line-{{ end }}{{ .paint }}"{{ with .stroke }} stroke-width="{{ . }}"{{ end }} d="{{ .d }}"/>
   {{- end }}
   </g>
 </svg>

@@ -1028,29 +1028,22 @@ a.chip:hover {
 .emblem-bg {
   fill: var(--bg);
 }
-.emblem-sub {
+.emblem-accent {
   fill: var(--accent);
 }
 .emblem-line-fg,
 .emblem-line-bg,
-.emblem-line-sub,
-.emblem-worm {
+.emblem-line-accent {
   fill: none;
   stroke: var(--fg);
-  stroke-width: 9;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .emblem-line-bg {
   stroke: var(--bg);
-  stroke-width: 6;
 }
-.emblem-line-sub {
+.emblem-line-accent {
   stroke: var(--accent);
-}
-.emblem-worm {
-  stroke: var(--accent);
-  stroke-width: 26;
 }
 .slide-persona {
   --accent: color-mix(in srgb, var(--fg) 55%, var(--bg));
@@ -1154,24 +1147,76 @@ a.chip:hover {
 }
 .share-layout {
   display: grid;
-  align-items: center;
-  gap: 2rem;
+  gap: 1.75rem;
 }
-@media (min-width: 52rem) {
-  .share-layout {
-    grid-template-columns: minmax(15rem, 24rem) 1fr;
-  }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cards {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  min-width: 0;
+  margin: 0 calc(-1 * clamp(1.25rem, 6vw, 6rem));
+  padding: 0.5rem clamp(1.25rem, 6vw, 6rem);
+  overflow-x: auto;
+  border: 0;
+  scroll-padding: clamp(1.25rem, 6vw, 6rem);
+  scrollbar-width: none;
 }
 .card {
-  max-width: 24rem;
-  margin: 0;
+  position: relative;
+  display: grid;
+  flex: 0 0 auto;
+  gap: 0.6rem;
+  justify-items: center;
+  cursor: pointer;
 }
 .card img {
   display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 1rem;
-  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.3);
+  width: auto;
+  height: calc(min(40svh, 26rem) * var(--tall));
+  border-radius: 0.8rem;
+  box-shadow: 0 0.6rem 1.8rem rgb(0 0 0 / 0.3);
+  outline: 0 solid var(--fg);
+  outline-offset: 3px;
+}
+.card:hover img {
+  outline-width: 2px;
+}
+.card input:checked + img {
+  outline-width: 5px;
+}
+.card input:focus-visible + img {
+  outline-style: dashed;
+}
+.card-label {
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  font-weight: 800;
+}
+.card input:checked ~ .card-label {
+  color: var(--bg);
+  background: var(--sub);
+}
+.share-jump {
+  position: absolute;
+  right: clamp(1.25rem, 6vw, 6rem);
+  bottom: 1.25rem;
+  padding: 0.4rem 1rem;
+  border: 2px solid color-mix(in srgb, var(--sub) 45%, transparent);
+  border-radius: 999px;
+  font-weight: 800;
+  text-decoration: none;
+  background: var(--bg);
+}
+.share-jump:hover {
+  border-color: var(--sub);
 }
 .share-primary {
   display: flex;
@@ -1227,34 +1272,95 @@ a.chip:hover {
 
 .years {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   gap: 1.25rem;
   margin: 2.5rem 0 0;
   padding: 0;
   list-style: none;
 }
-.year-card {
-  display: block;
+.poster {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 3 / 4;
+  padding: 1.1rem 1.2rem 1.2rem;
   overflow: hidden;
-  height: 100%;
   border-radius: 1rem;
   color: var(--sub);
   background: var(--bg);
   text-decoration: none;
   box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.25);
-  transition: transform 0.2s ease;
 }
-.year-card:hover {
-  transform: translateY(-4px);
+.poster-contours {
+  position: absolute;
+  top: 0;
+  left: 20%;
+  width: 150%;
+  overflow: visible;
+  fill: none;
+  stroke: color-mix(in srgb, var(--fg) 20%, transparent);
+  stroke-width: 4;
+  rotate: var(--turn);
 }
-.year-card img {
+.poster > :not(.poster-contours) {
+  position: relative;
+}
+.poster-year {
+  font-family: var(--display);
+  font-size: 29cqw;
+  font-weight: 900;
+  line-height: 0.95;
+  color: var(--fg);
+}
+.poster .poster-fan {
+  flex: 1;
+  display: block;
+  margin: 0.75rem 0 1rem;
+}
+.poster-cover {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40cqw;
+  translate: -50% -50%;
+  transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), rotate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.poster-cover > * {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: 0.3rem;
+  box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 0.35);
 }
-.year-card-text {
-  display: block;
-  padding: 0.75rem 1rem 1rem;
+.poster-cover-0 {
+  z-index: 2;
+}
+.poster-cover-1 {
+  translate: -95% -46%;
+  rotate: -9deg;
+}
+.poster-cover-2 {
+  translate: -5% -46%;
+  rotate: 9deg;
+}
+.poster:hover .poster-cover-1 {
+  translate: -112% -44%;
+  rotate: -14deg;
+}
+.poster:hover .poster-cover-2 {
+  translate: 12% -44%;
+  rotate: 14deg;
+}
+.poster-persona {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--fg);
+}
+.poster-meta {
+  margin-top: 0.3rem;
   font-size: 0.95rem;
 }
 
@@ -1382,7 +1488,7 @@ a.chip:hover {
   }
   .progress span,
   .topbar-link,
-  .year-card,
+  .poster-cover,
   .share-btn,
   .share-network {
     transition: none;

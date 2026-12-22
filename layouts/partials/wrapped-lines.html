@@ -1,0 +1,13 @@
+{{- $max := .max -}}
+{{- $lines := slice -}}
+{{- $line := "" -}}
+{{- range split .text " " -}}
+  {{- $longer := cond (eq $line "") . (printf "%s %s" $line .) -}}
+  {{- if and $line (gt (strings.RuneCount $longer) $max) -}}
+    {{- $lines = $lines | append $line -}}
+    {{- $line = . -}}
+  {{- else -}}
+    {{- $line = $longer -}}
+  {{- end -}}
+{{- end -}}
+{{- return ($lines | append $line) -}}
