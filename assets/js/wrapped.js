@@ -84,15 +84,6 @@
 
   var topbar = document.querySelector('.topbar');
 
-  function currentIndex() {
-    var line = window.innerHeight * 0.4;
-    var index = 0;
-    slides.forEach(function(slide, i) {
-      if (slide.getBoundingClientRect().top <= line) index = i;
-    });
-    return index;
-  }
-
   function tintTopbar(slide) {
     [topbar, progress].forEach(function(bar) {
       if (!bar) return;
@@ -132,6 +123,46 @@
   window.addEventListener('resize', watchLines);
   watchLines();
 
+  var goal = null;
+  var goalTimer = null;
+
+  function forgetGoal() {
+    goal = null;
+    clearTimeout(goalTimer);
+  }
+
+  function glideTo(y) {
+    forgetGoal();
+    goal = y;
+    goalTimer = setTimeout(forgetGoal, 1500);
+    window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+
+  function stopAfter(y, step) {
+    var view = window.innerHeight;
+    var end = document.documentElement.scrollHeight - view;
+    var index = 0;
+    slides.forEach(function(slide, i) { if (slide.offsetTop <= y + 2) index = i; });
+    var top = slides[index].offsetTop;
+    var hidden = top + slides[index].offsetHeight - view - y;
+    var stop;
+    if (step > 0) {
+      stop = hidden > 2 ? y + Math.min(hidden, view * 0.85) : index + 1 < slides.length ? slides[index + 1].offsetTop : end;
+    } else {
+      stop = y > top + 2 ? Math.max(top, y - view * 0.85) : index > 0 ? slides[index - 1].offsetTop : 0;
+    }
+    stop = Math.round(Math.min(Math.max(stop, 0), end));
+    return Math.abs(stop - y) > 2 ? stop : null;
+  }
+
+  ['wheel', 'touchstart'].forEach(function(type) {
+    window.addEventListener(type, forgetGoal, { passive: true });
+  });
+  // Firefox also fires scrollend for a glide that a newer one interrupted
+  window.addEventListener('scrollend', function() {
+    if (goal !== null && Math.abs(window.scrollY - goal) <= 2) forgetGoal();
+  });
+
   var keySteps = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 };
   document.addEventListener('keydown', function(e) {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -140,14 +171,14 @@
     var step = keySteps[e.key];
     if (!step) return;
     if (e.key === ' ' && e.shiftKey) step = -1;
-    var index = currentIndex();
-    var rect = slides[index].getBoundingClientRect();
-    if (step > 0 && rect.bottom > window.innerHeight + 2) return;
-    if (step < 0 && rect.top < -2) return;
-    var target = slides[Math.min(Math.max(index + step, 0), slides.length - 1)];
-    if (target === slides[index]) return;
+    if (e.repeat && goal !== null) {
+      e.preventDefault();
+      return;
+    }
+    var next = stopAfter(goal === null ? window.scrollY : goal, step);
+    if (next === null) return;
     e.preventDefault();
-    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    glideTo(next);
   });
 
   if ('IntersectionObserver' in window) {

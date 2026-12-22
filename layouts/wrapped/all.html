@@ -2,6 +2,7 @@
 {{- $w := partialCached "wrapped-all.html" . "all" -}}
 {{- partial "wrapped-meta.html" (dict "title" $w.title "description" $w.description "url" .Permalink "image" $w.images.og "alt" $w.images.alt "color" $w.card.bg) }}
   {{ partial "wrapped-palette.html" $w.card }}
+  {{ partial "wrapped-contours.html" (dict "seed" (len $w.summary.years) "base" (strings.TrimPrefix site.Home.RelPermalink .CurrentSection.RelPermalink)) }}
 {{- end }}
 
 {{ define "main" -}}
@@ -13,9 +14,8 @@
 {{- $tones := $w.tones -}}
 {{- $n := 0 -}}
 {{- $yearCount := len $s.years -}}
-{{- $contours := `<svg class="contours" viewBox="-560 -560 1120 1120" aria-hidden="true"><use href="#contours"/></svg>` | safeHTML -}}
+{{- $contours := `<div class="contours" aria-hidden="true"></div>` | safeHTML -}}
 {{- $cardKeys := apply $w.images.cards "index" "." "key" -}}
-{{ partial "wrapped-contours.html" $yearCount }}
 <div class="progress" aria-hidden="true"></div>
 <header class="topbar">
   <a class="topbar-link" href="{{ $log }}">Reading log</a>

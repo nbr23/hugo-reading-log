@@ -1,1 +1,2 @@
-{{- return safeCSS (printf "--bg: %s; --fg: %s; --sub: %s" .bg .fg .sub) -}}
+{{- $lines := cond (eq (partialCached "wrapped-ink.html" (dict "bg" .fg) .fg) "#000000") "light" "dark" -}}
+{{- return safeCSS (printf "--bg: %s; --fg: %s; --sub: %s; --lines: var(--lines-%s)" .bg .fg .sub $lines) -}}

@@ -177,8 +177,9 @@ Some slides only show up when the year has something for them: the binge needs t
 by one author, "Welcome back" an author last read three or more years earlier ("Previously…" has no
 dates, so it doesn't count), and "Favourites" at least one book rated 5.
 
-The contour lines behind the slides are different every year. Arrow keys, Page Up/Down and Space
-step between slides, and nothing moves for visitors who prefer reduced motion. Stats link back
+The contour lines behind the slides change from year to year, through twelve shapes. Arrow keys,
+Page Up/Down and Space step between slides, or through a slide taller than the screen, and nothing
+moves for visitors who prefer reduced motion. Stats link back
 into the log with the shareable-link filters above. "New" follows the Stats tab: authors and
 countries from "Previously…" count as already known. When a number is incomplete (the current
 year, books without `pages`, authors without a known country) the page says so.
@@ -213,7 +214,8 @@ Bluesky, X, Threads, LinkedIn, Facebook, WhatsApp, Telegram and Mastodon (which 
 server once and remembers it). The author, map and persona slides link straight to their card.
 
 Hugo can't draw SVG into images, so the map, emblems and contour lines on the cards are glyphs of
-`assets/fonts/wrapped-glyphs.ttf`, which never reaches the browser. After editing
+`assets/fonts/wrapped-glyphs.ttf`, which never reaches the browser. The contour lines on the pages
+are images made the same way, because browsers scroll them far more smoothly than large SVGs. After editing
 `data/world_shapes.json` or `data/wrapped_emblems.yaml`, rebuild it with
 `uv run scripts/wrapped_glyphs.py`.
 

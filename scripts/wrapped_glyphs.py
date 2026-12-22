@@ -24,7 +24,7 @@ CODES = ROOT / "data" / "wrapped_glyphs.json"
 EM = 2000
 EMBLEM_RADIUS = 200
 CONTOUR_RADIUS = 700
-CONTOUR_VARIANTS = 4
+CONTOUR_VARIANTS = 12
 
 
 def svg_path(d: str) -> pathops.Path:
