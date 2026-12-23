@@ -1,0 +1,13 @@
+{{- $n := len .books -}}
+{{- $size := math.Max 15 (math.Min 32 (div 95 (math.Sqrt $n))) -}}
+<div class="pile-box"><ul class="pile" aria-hidden="true" style="--w: {{ printf "%.1f" $size }}cqw">
+{{- range $i, $book := sort .books "order" "desc" }}
+  {{- $x := add 0.3 (mul $i 0.618034) }}
+  {{- $x = sub $x (math.Floor $x) }}
+  {{- $bell := sub 1 (math.Pow (sub (mul 2 $x) 1) 2) }}
+  {{- $y := mul $bell (div (float $i) (math.Max 1 (sub $n 1))) }}
+  {{- $spin := mul $i 0.754878 }}
+  {{- $spin = sub (mul 44 (sub $spin (math.Floor $spin))) 22 }}
+  <li style="--x: {{ printf "%.3f" $x }}; --y: {{ printf "%.3f" $y }}; --spin: {{ printf "%.0f" $spin }}deg; --i: {{ $i }}">{{ partial "wrapped/2026/tile.html" (dict "book" $book "base" $.base "size" "300x450" "eager" true) }}</li>
+{{- end }}
+</ul></div>

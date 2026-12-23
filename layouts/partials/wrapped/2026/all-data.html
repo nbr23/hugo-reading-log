@@ -1,0 +1,152 @@
+{{- $data := hugo.Data.reading_log -}}
+{{- $summaries := partialCached "wrapped/2026/data.html" . -}}
+{{- $flags := partialCached "wrapped/2026/flags.html" . -}}
+{{- $years := slice -}}
+{{- range $year, $summary := $summaries }}{{ $years = $years | append $summary }}{{ end -}}
+{{- $years = sort $years "year" "asc" -}}
+
+{{- $chronological := slice -}}
+{{- range $label, $list := $data -}}
+  {{- if isset $summaries $label }}{{ continue }}{{ end -}}
+  {{- range $list -}}
+    {{- if .hidden }}{{ continue }}{{ end -}}
+    {{- $chronological = $chronological | append (merge (partial "wrapped/2026/book.html" (dict "book" . "order" 0)) (dict "year" "")) -}}
+  {{- end -}}
+{{- end -}}
+{{- $undated := len $chronological -}}
+{{- range $years -}}
+  {{- $year := .year -}}
+  {{- range sort .books "order" "desc" }}{{ $chronological = $chronological | append (merge . (dict "year" $year)) }}{{ end -}}
+{{- end -}}
+{{- $count := len $chronological -}}
+
+{{- $books := slice -}}
+{{- $undatedPages := 0 -}}
+{{- $undatedMissing := 0 -}}
+{{- $authors := dict -}}
+{{- $countries := dict -}}
+{{- $tagCounts := dict -}}
+{{- range $i, $entry := $chronological -}}
+  {{- $book := merge $entry (dict "order" (sub $count $i)) -}}
+  {{- $books = $books | append $book -}}
+  {{- if not $book.year -}}
+    {{- $undatedPages = add $undatedPages $book.pages -}}
+    {{- if not $book.pages }}{{ $undatedMissing = add $undatedMissing 1 }}{{ end -}}
+  {{- end -}}
+  {{- range $name := $book.authors -}}
+    {{- $key := lower $name -}}
+    {{- $author := index $authors $key | default (dict "count" 0 "perYear" dict) -}}
+    {{- $perYear := $author.perYear -}}
+    {{- with $book.year }}{{ $perYear = merge $perYear (dict . (add 1 (index $perYear . | default 0))) }}{{ end -}}
+    {{- $authors = merge $authors (dict $key (dict "name" $name "display" ($name | replaceRE "'" "’") "count" (add $author.count 1) "perYear" $perYear "yearCount" (len $perYear))) -}}
+  {{- end -}}
+  {{- range $country, $_ := $book.countries -}}
+    {{- $countries = merge $countries (dict $country (add 1 (index $countries $country | default 0))) -}}
+  {{- end -}}
+  {{- range $book.tags }}{{ $tagCounts = merge $tagCounts (dict . (add 1 (index $tagCounts . | default 0))) }}{{ end -}}
+{{- end -}}
+
+{{- $authorList := slice -}}
+{{- range $authors }}{{ $authorList = $authorList | append . }}{{ end -}}
+{{- $authorList = sort (sort $authorList "name" "asc") "count" "desc" -}}
+{{- $best := (index $authorList 0).count -}}
+{{- $top := partial "wrapped/2026/top-authors.html" (dict "authors" $authorList "n" (site.Params.wrappedTopAuthors | default 5) "books" $books) -}}
+{{- $regulars := first 8 (where (sort $authorList "yearCount" "desc") "yearCount" "ge" 2) -}}
+
+{{- $firstSeen := dict -}}
+{{- $steps := slice -}}
+{{- $total := 0 -}}
+{{- range $i, $summary := $years -}}
+  {{- range .newCountries }}{{ $firstSeen = merge $firstSeen (dict .name (add $i 1)) }}{{ end -}}
+  {{- $total = .coverage -}}
+  {{- $steps = $steps | append (dict "year" .year "total" .coverage "new" (apply .newCountries "index" "." "name")) -}}
+{{- end -}}
+{{- $countryList := slice -}}
+{{- range $name, $n := $countries -}}
+  {{- $step := index $firstSeen $name | default 0 -}}
+  {{- $countryList = $countryList | append (dict "name" $name "count" $n "flag" (index $flags $name | default "") "step" $step "new" (eq $step (len $years))) -}}
+{{- end -}}
+{{- $countryList = sort (sort $countryList "name" "asc") "count" "desc" -}}
+
+{{- $tags := slice -}}
+{{- range $name, $n := $tagCounts -}}
+  {{- $shares := slice -}}
+  {{- range $summary := $years -}}
+    {{- $hits := 0 -}}
+    {{- range where $summary.tags "name" $name }}{{ $hits = .count }}{{ end -}}
+    {{- $shares = $shares | append (dict "year" $summary.year "share" (div (float $hits) $summary.count)) -}}
+  {{- end -}}
+  {{- $tags = $tags | append (dict "name" $name "label" (partialCached "tag-label.html" $name $name) "count" $n "shares" $shares) -}}
+{{- end -}}
+{{- $tags = sort (sort $tags "name" "asc") "count" "desc" -}}
+
+{{- $days := 0 -}}
+{{- $busiest := index $years 0 -}}
+{{- $widest := index $years 0 -}}
+{{- $binge := dict "count" 0 -}}
+{{- $comeback := dict "gap" 0 -}}
+{{- range $summary := $years -}}
+  {{- $days = add $days .days -}}
+  {{- if gt .count $busiest.count }}{{ $busiest = . }}{{ end -}}
+  {{- if gt .countryCount $widest.countryCount }}{{ $widest = . }}{{ end -}}
+  {{- if gt .binge.count $binge.count }}{{ $binge = merge .binge (dict "year" .year) }}{{ end -}}
+  {{- range .comebacks }}{{ if gt .gap $comeback.gap }}{{ $comeback = merge . (dict "year" $summary.year) }}{{ end }}{{ end -}}
+{{- end -}}
+{{- $dated := sub $count $undated -}}
+{{- $datedPages := 0 -}}
+{{- $pagesMissing := $undatedMissing -}}
+{{- range $years -}}
+  {{- $datedPages = add $datedPages .pages -}}
+  {{- $pagesMissing = add $pagesMissing .pagesMissing -}}
+{{- end -}}
+{{- with $undatedMissing -}}
+  {{- $average := 300 -}}
+  {{- with sub $undated . }}{{ $average = int (math.Round (div (float $undatedPages) .)) }}{{ end -}}
+  {{- $undatedPages = add $undatedPages (mul . $average) -}}
+{{- end -}}
+
+{{- $favourites := where $books "rating" "ge" 5 -}}
+{{- $highlights := where $favourites "cover" "!=" "" -}}
+{{- range $top.authors -}}
+  {{- $pick := index (last 1 (where .books "cover" "!=" "")) 0 -}}
+  {{- if and $pick (not (in (apply $highlights "index" "." "title") $pick.title)) }}{{ $highlights = $highlights | append $pick }}{{ end -}}
+{{- end -}}
+{{- $paged := where $books "pages" ">" 0 -}}
+{{- $published := where $books "published" ">" 0 -}}
+{{- $latest := index (last 1 $years) 0 -}}
+
+{{- return dict
+  "label" (printf "%d years" (len $years))
+  "whole" "them all"
+  "current" $latest.current
+  "years" $years
+  "from" (index $years 0).year
+  "to" $latest.year
+  "books" $books
+  "count" $count
+  "undated" $undated
+  "pages" (add $datedPages $undatedPages)
+  "pagesMissing" $pagesMissing
+  "pagesPerDay" (div (float $datedPages) $days)
+  "booksEvery" (div (float $days) $dated)
+  "authorCount" (len $authorList)
+  "topAuthors" $top.authors
+  "cutTie" $top.cutTie
+  "leaders" (where $authorList "count" $best)
+  "best" $best
+  "regulars" $regulars
+  "countries" $countryList
+  "countryCount" (len $countryList)
+  "newCountries" slice
+  "steps" $steps
+  "totalCountries" (site.Params.totalCountries | default 195)
+  "tags" $tags
+  "favourites" $favourites
+  "highlights" $highlights
+  "longest" (index (first 1 (sort $paged "pages" "desc")) 0)
+  "oldest" (index (first 1 (sort $published "published" "asc")) 0)
+  "busiest" $busiest
+  "widest" $widest
+  "binge" $binge
+  "comeback" $comeback
+-}}

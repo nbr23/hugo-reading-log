@@ -1,0 +1,36 @@
+{{- $s := .summary -}}
+{{- $t := .tone -}}
+{{- $display := resources.Get "fonts/mona-sans-expanded-black.ttf" -}}
+{{- $condensed := resources.Get "fonts/mona-sans-condensed-extrabold.ttf" -}}
+{{- $medium := resources.Get "fonts/mona-sans-medium.ttf" -}}
+{{- $f := (partial "wrapped/2026/headline.html" (dict "lines" (slice .headline) "size" 316 "x" 69 "y" 346 "color" $t.fg)).filters -}}
+{{- $spots := slice (dict "dx" 0 "dy" 0 "turn" 0) (dict "dx" -170 "dy" 16 "turn" 7) (dict "dx" 170 "dy" 16 "turn" 353) (dict "dx" -318 "dy" 62 "turn" 14) (dict "dx" 318 "dy" 62 "turn" 346) -}}
+{{- $fan := slice -}}
+{{- range $i, $book := first 5 $s.highlights -}}
+  {{- with partialCached "wrapped-cover.html" $book.cover $book.cover -}}
+    {{- $spot := index $spots $i -}}
+    {{- $tile := .Fill "560x840 Center png" -}}
+    {{- if $spot.turn }}{{ $tile = $tile.Process (printf "r%d png" $spot.turn) }}{{ end -}}
+    {{- $tile = $tile.Resize (printf "%dx png" (div $tile.Width 2)) -}}
+    {{- $fan = slice (images.Overlay $tile (sub (add 540 $spot.dx) (div $tile.Width 2)) (sub (add 885 $spot.dy) (div $tile.Height 2))) | append $fan -}}
+  {{- end -}}
+{{- end -}}
+{{- if and .persona (not $fan) -}}
+  {{- $emblem := index hugo.Data.wrapped "2026" "glyphs" "emblems" .persona.key -}}
+  {{- $glyphs := resources.Get "wrapped/2026/glyphs.ttf" -}}
+  {{- $fan = slice
+    (images.Text $emblem.fg (dict "font" $glyphs "size" 480 "x" 300 "y" 645 "color" $t.fg))
+    (images.Text $emblem.accent (dict "font" $glyphs "size" 480 "x" 300 "y" 645 "color" (printf "%s8c" $t.fg)))
+  -}}
+{{- end -}}
+{{- $f = $f | append $fan -}}
+{{- range $i, $stat := .stats -}}
+  {{- $x := index (slice 72 372 744) (mod $i 3) -}}
+  {{- $y := add 1190 (mul (div $i 3) 164) -}}
+  {{- $f = $f | append
+    (images.Text $stat.value (dict "font" $display "size" 76 "x" $x "y" (sub $y 14) "color" $t.fg))
+    (images.Text $stat.label (dict "font" $medium "size" 34 "x" (add $x 2) "y" (add $y 82) "color" $t.sub))
+  -}}
+{{- end -}}
+{{- $f = $f | append (images.Text (delimit .lines "\n") (dict "font" $condensed "size" 54 "x" 72 "y" 1535 "color" $t.sub "linespacing" 4)) -}}
+{{- return $f -}}

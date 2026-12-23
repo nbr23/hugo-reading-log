@@ -1,0 +1,14 @@
+{{- $books := sort .books "order" "desc" -}}
+{{- $n := len $books -}}
+<div class="bookends" aria-hidden="true">
+{{- range $i, $book := $books }}
+  {{- if or (eq $i 0) (eq $i (sub $n 1)) }}
+  <span class="bookend" style="--i: {{ $i }}">{{ partial "wrapped/2026/tile.html" (dict "book" $book "base" $.base "size" "300x450") }}</span>
+  {{- else }}
+    {{- $spine := partialCached "wrapped/2026/spine.html" $book.cover $book.cover }}
+    {{- $wobble := mul $i 0.618034 }}
+    {{- $wobble = sub $wobble (math.Floor $wobble) }}
+  <span class="bookend-spine" style="--i: {{ $i }}; --tall: {{ printf "%.2f" (add 0.7 (mul 0.28 $wobble)) }}; --thick: {{ math.Max 120 (math.Min 700 (default 250 $book.pages)) }}; background: {{ $spine.bg | safeCSS }}"></span>
+  {{- end }}
+{{- end }}
+</div>

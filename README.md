@@ -215,9 +215,9 @@ Bluesky, X, Threads, LinkedIn, Facebook, WhatsApp, Telegram and Mastodon (which 
 server once and remembers it). The author, map and persona slides link straight to their card.
 
 Hugo can't draw SVG into images, so the map and emblems on the cards are glyphs of
-`assets/fonts/wrapped-glyphs.ttf`, which never reaches the browser. After editing
-`data/world_shapes.json` or `data/wrapped_emblems.yaml`, rebuild it with
-`uv run scripts/wrapped_glyphs.py`.
+`assets/wrapped/2026/glyphs.ttf`, which never reaches the browser. After editing
+`world_shapes.json` or `emblems.yaml` in `data/wrapped/2026/`, rebuild it with
+`uv run scripts/wrapped_glyphs.py 2026`.
 
 Covers come from each book's `cover`. Remote covers are fetched with `resources.GetRemote` and
 republished under `/wrapped/covers/`, so nothing is hotlinked; a cover that fails to download
@@ -238,8 +238,8 @@ in the lineup, then a book with genre tags that do not overlap with the featured
 Reorder or omit criteria to change the priority, or set it to `[]` to use the same
 ranking for every slot as for the center cover.
 
-Colors come from the flat tones in the theme's `data/wrapped_tones.yaml`; copy that file to
-your site's `data/` to override it. Each tone has a background `bg`, a display color `fg` for
+Colors come from the flat tones in the theme's `data/wrapped/2026/tones.yaml`; copy that file to
+the same path in your site to override it. Each tone has a background `bg`, a display color `fg` for
 large text and a body-text color `sub`. Tones with `card: true` are candidates for a year's
 share-image color, picked by year; the remaining tones color the slides in order. Small text uses
 `sub`, so keep it at 4.5:1 or more against `bg`.
@@ -247,19 +247,50 @@ share-image color, picked by year; the remaining tones color the slides in order
 Tags and types are shown with spaces instead of hyphens. Exceptions, such as `sci-fi`, live in the
 theme's `data/tag_labels.yaml`; add your own in a file of the same name in your site's `data/`.
 
-The ink drawings behind the slides are in `assets/wrapped/art/`, as white lines on black that Hugo
-tints to suit each slide; `data/wrapped_art.yaml` sets how tall and how strong each one appears.
+The ink drawings behind the slides are in `assets/wrapped/2026/art/`, as white lines on black that Hugo
+tints to suit each slide; `data/wrapped/2026/art.yaml` sets how tall and how strong each one appears.
 They come from the [Pearson Scott Foresman collection](https://commons.wikimedia.org/wiki/Category:Pearson_Scott_Foresman_publisher)
 on Wikimedia Commons, which the publisher released into the public domain.
 
-The map is drawn from `data/world_shapes.json`, keyed by the country names in
-`authors_cache.json`, over `assets/wrapped/world.svg`. Both come from
+The map is drawn from `data/wrapped/2026/world_shapes.json`, keyed by the country names in
+`authors_cache.json`, over `assets/wrapped/2026/world.svg`. Both come from
 [Natural Earth](https://www.naturalearthdata.com/) (public domain) through
 [world-atlas](https://github.com/topojson/world-atlas); countries too small to draw at that scale
 are dots.
 
 The URL follows the `wrapped` section, so it can be changed with Hugo's
 `[permalinks.page] wrapped = "..."`. Set `wrappedEnabled = false` to skip the pages entirely.
+
+#### Versions
+
+The design is versioned by year, so a new one leaves the earlier pages alone. A year uses the newest
+version up to that year, and years before 2026 use `2026`. The index and the all-time page use the
+newest version up to the latest year in the log, so a version only shows up once its year has a book.
+
+Each version is self-contained in four directories:
+
+| Directory | Contents |
+|-----------|----------|
+| `layouts/wrapped-<version>/` | The year (`single.html`), index (`list.html`) and all-time (`all.html`) pages |
+| `layouts/partials/wrapped/<version>/` | Statistics, slides and share images |
+| `assets/wrapped/<version>/` | CSS, JavaScript, drawings and glyph font |
+| `data/wrapped/<version>/` | Tones, emblems, map shapes and drawing settings |
+
+To start a new one, copy the previous version and point the copy at itself:
+
+```sh
+for dir in layouts/wrapped- layouts/partials/wrapped/ \
+  assets/wrapped/ data/wrapped/; do
+  cp -r "${dir}2026" "${dir}2027"
+done
+grep -rl 2026 layouts/wrapped-2027 layouts/partials/wrapped/2027 |
+  xargs perl -pi -e 's/2026/2027/g'
+```
+
+The index and all-time pages get each year's color, persona and share image from that year's own
+version, so `page.html` has to keep returning the same keys. The history slide stops at the version's
+year, or at the page's own year if that is later. Book data, author names, tag labels, cover
+processing and the Mona Sans files are shared, so changes to those reach every version.
 
 ### `data/authors_cache.json` (generated)
 

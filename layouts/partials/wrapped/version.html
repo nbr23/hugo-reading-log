@@ -1,0 +1,6 @@
+{{- $layout := .layout -}}
+{{- $version := "" -}}
+{{- range seq 2026 (math.Max 2026 (int .year)) -}}
+  {{- if templates.Exists (printf "wrapped-%d/%s.html" . $layout) }}{{ $version = string . }}{{ end -}}
+{{- end -}}
+{{- return $version -}}

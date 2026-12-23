@@ -1,0 +1,103 @@
+{{- $s := .summary -}}
+{{- $t := .tone -}}
+{{- $display := resources.Get "fonts/mona-sans-expanded-black.ttf" -}}
+{{- $bold := resources.Get "fonts/mona-sans-extrabold.ttf" -}}
+{{- $condensed := resources.Get "fonts/mona-sans-condensed-extrabold.ttf" -}}
+{{- $medium := resources.Get "fonts/mona-sans-medium.ttf" -}}
+{{- $mask := resources.Get "wrapped/2026/circle.png" -}}
+{{- $name := .name -}}
+{{- $tiles := sort $s.books "order" "desc" -}}
+
+{{- $stats := .stats -}}
+{{- if not $stats -}}
+{{- $stats = slice (dict "value" (lang.FormatNumber 0 $s.count) "label" (cond (eq $s.count 1) "book" "books")) -}}
+{{- $stats = $stats | append
+  (dict "value" (lang.FormatNumber 0 $s.pages) "label" (cond (gt $s.pagesMissing 0) "pages (est.)" "pages"))
+  (dict "value" (lang.FormatNumber 0 $s.authorCount) "label" (cond (eq $s.authorCount 1) "author" "authors"))
+  (dict "value" (lang.FormatNumber 0 (len $s.newAuthors)) "label" (cond (eq (len $s.newAuthors) 1) "new author" "new authors"))
+  (dict "value" (lang.FormatNumber 0 $s.countryCount) "label" (cond (eq $s.countryCount 1) "country" "countries"))
+  (dict "value" (lang.FormatNumber 1 $s.booksEvery | strings.TrimSuffix ".0") "label" "days per book")
+-}}
+{{- end -}}
+{{- $headline := .headline | default $s.year -}}
+
+{{- $w := 1080 -}}
+{{- $h := 1350 -}}
+{{- $f := slice -}}
+{{- $textX := 72 -}}
+{{- with $name -}}
+  {{- $avatar := (partial "wrapped/2026/rect.html" (dict "color" $t.sub "w" 112 "h" 112)).Filter (images.Mask $mask) -}}
+  {{- $f = $f | append (images.Overlay $avatar 72 72) -}}
+  {{- $f = $f | append (images.Text (upper (substr . 0 1)) (dict "font" $bold "size" 60 "x" 128 "y" 118 "alignx" "center" "aligny" "center" "color" $t.bg)) -}}
+  {{- $textX = 212 -}}
+{{- end -}}
+{{- $f = $f | append (images.Text ($name | default "Reading Wrapped") (dict "font" $bold "size" 56 "x" $textX "y" 70 "color" $t.sub)) -}}
+{{- $f = $f | append (images.Text .host (dict "font" $medium "size" 36 "x" $textX "y" 140 "color" $t.sub)) -}}
+{{- $f = $f | append (partial "wrapped/2026/headline.html" (dict "lines" (slice $headline) "size" 316 "x" 69 "y" 226 "color" $t.fg)).filters -}}
+{{- range $i, $stat := $stats -}}
+  {{- $x := cond (eq (mod $i 2) 0) 72 568 -}}
+  {{- $y := add 488 (mul (div $i 2) 154) -}}
+  {{- $f = $f | append (images.Text $stat.value (dict "font" $display "size" 82 "x" $x "y" (sub $y 14) "color" $t.fg)) -}}
+  {{- $f = $f | append (images.Text $stat.label (dict "font" $medium "size" 36 "x" (add $x 2) "y" (add $y 90) "color" $t.sub)) -}}
+{{- end -}}
+{{- $f = $f | append (images.Text (delimit .lines "\n") (dict "font" $condensed "size" 52 "x" 72 "y" 954 "color" $t.sub "linespacing" 4)) -}}
+{{- $f = $f | append (partial "wrapped/2026/mosaic.html" (dict "books" $tiles "x" 72 "y" 1112 "w" 936 "h" 140 "empty" (printf "%s26" $t.sub))) -}}
+{{- $f = $f | append (images.Text "Reading Wrapped" (dict "font" $bold "size" 34 "x" 72 "y" 1290 "aligny" "center" "color" $t.sub)) -}}
+{{- $f = $f | append (images.Text .url (dict "font" $medium "size" 28 "x" 1008 "y" 1290 "alignx" "right" "aligny" "center" "color" $t.sub)) -}}
+{{- $card := (partial "wrapped/2026/rect.html" (dict "color" $t.bg "w" $w "h" $h)).Filter $f -}}
+{{- $post := dict
+  "key" "post"
+  "label" "Post"
+  "image" ($card | resources.Copy (printf "%spost.png" .base))
+  "preview" ($card.Process "resize 400x jpg q85" | resources.Copy (printf "%spost-preview.jpg" .base))
+-}}
+
+{{- $w = 1200 -}}
+{{- $h = 630 -}}
+{{- $f = slice -}}
+{{- $textX = 56 -}}
+{{- with $name -}}
+  {{- $avatar := (partial "wrapped/2026/rect.html" (dict "color" $t.sub "w" 72 "h" 72)).Filter (images.Mask $mask) -}}
+  {{- $f = $f | append (images.Overlay $avatar 56 48) -}}
+  {{- $f = $f | append (images.Text (upper (substr . 0 1)) (dict "font" $bold "size" 38 "x" 92 "y" 78 "alignx" "center" "aligny" "center" "color" $t.bg)) -}}
+  {{- $textX = 146 -}}
+{{- end -}}
+{{- $f = $f | append (images.Text ($name | default "Reading Wrapped") (dict "font" $bold "size" 36 "x" $textX "y" 46 "color" $t.sub)) -}}
+{{- $f = $f | append (images.Text .host (dict "font" $medium "size" 24 "x" $textX "y" 92 "color" $t.sub)) -}}
+{{- $f = $f | append (partial "wrapped/2026/headline.html" (dict "lines" (slice $headline) "size" 190 "x" 54 "y" 158 "w" 570 "color" $t.fg)).filters -}}
+{{- $f = $f | append (images.Text (index .lines 0) (dict "font" $condensed "size" 36 "x" 58 "y" 340 "color" $t.sub)) -}}
+{{- range $i, $stat := slice (index $stats 0) (index $stats 1) (index $stats 2) (index $stats 4) -}}
+  {{- $x := cond (eq (mod $i 2) 0) 670 930 -}}
+  {{- $y := add 56 (mul (div $i 2) 140) -}}
+  {{- $f = $f | append (images.Text $stat.value (dict "font" $display "size" 54 "x" $x "y" (sub $y 9) "color" $t.fg)) -}}
+  {{- $f = $f | append (images.Text $stat.label (dict "font" $medium "size" 26 "x" (add $x 2) "y" (add $y 64) "color" $t.sub)) -}}
+{{- end -}}
+{{- $f = $f | append (partial "wrapped/2026/mosaic.html" (dict "books" $tiles "x" 56 "y" 420 "w" 1088 "h" 156 "empty" (printf "%s26" $t.sub))) -}}
+{{- $og := (partial "wrapped/2026/rect.html" (dict "color" $t.bg "w" $w "h" $h)).Filter $f -}}
+{{- $og = $og.Process "jpg q90" | resources.Copy (printf "%sog.jpg" .base) -}}
+
+{{- $alt := printf "%s: %s books, %s authors, %d countries." .title (lang.FormatNumber 0 $s.count) (lang.FormatNumber 0 $s.authorCount) $s.countryCount -}}
+{{- $alt = printf "%s %s%s pages." $alt (cond (gt $s.pagesMissing 0) "About " "") (lang.FormatNumber 0 $s.pages) -}}
+{{- $alt = printf "%s %s" $alt (delimit .lines " ") -}}
+{{- $post = merge $post (dict "alt" $alt) -}}
+
+{{- $frame := dict "name" $name "host" .host "url" .url "base" .base -}}
+{{- $newText := "" -}}
+{{- with $s.newCountries }}{{ $newText = printf ", %d of them new" (len .) }}{{ end -}}
+{{- $cards := slice
+  (partial "wrapped/2026/card.html" (merge $frame (dict "key" "story" "label" "Story" "art" "quill" "photo" true "tone" $t "alt" $alt "filters" (partial "wrapped/2026/card-story.html" (dict "summary" $s "tone" $t "headline" $headline "stats" $stats "lines" .lines "persona" .persona)))))
+  $post
+-}}
+{{- $tone := index .tones 0 -}}
+{{- if .persona -}}
+{{- $cards = $cards | append (partial "wrapped/2026/card.html" (merge $frame (dict "key" "persona" "label" "Persona" "tone" $tone "alt" (printf "%s reading persona: %s. %s" $s.year .persona.title .persona.detail) "filters" (partial "wrapped/2026/card-persona.html" (dict "persona" .persona "year" $s.year "tone" $tone))))) -}}
+{{- end -}}
+{{- if $s.countries -}}
+  {{- $tone = index .tones 2 -}}
+  {{- $cards = $cards | append (partial "wrapped/2026/card.html" (merge $frame (dict "key" "map" "label" "Map" "tone" $tone "alt" (printf "World map of authors read in %s: %d countries%s." $headline $s.countryCount $newText) "filters" (partial "wrapped/2026/card-map.html" (dict "summary" $s "headline" $headline "tone" $tone))))) -}}
+{{- end -}}
+{{- if and (gt $s.best 1) (le (len $s.leaders) 2) -}}
+  {{- $tone = index .tones 4 -}}
+  {{- $cards = $cards | append (partial "wrapped/2026/card.html" (merge $frame (dict "key" "author" "label" "Top author" "art" "quill" "photo" true "tone" $tone "alt" (printf "Most read in %s: %s, with %d books%s." $headline (delimit (apply $s.leaders "index" "." "display") " and ") $s.best (cond (gt (len $s.leaders) 1) " each" "")) "filters" (partial "wrapped/2026/card-author.html" (dict "summary" $s "headline" $headline "tone" $tone))))) -}}
+{{- end -}}
+{{- return dict "og" $og "alt" $alt "cards" $cards -}}

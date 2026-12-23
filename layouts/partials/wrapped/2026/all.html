@@ -1,0 +1,46 @@
+{{- $s := partialCached "wrapped/2026/all-data.html" . -}}
+{{- $tones := index hugo.Data.wrapped "2026" "tones" -}}
+{{- $card := index (last 1 (where $tones "card" "!=" true)) 0 | default (index $tones 0) -}}
+{{- $start := 0 -}}
+{{- range $i, $t := $tones }}{{ if eq $t.name $card.name }}{{ $start = $i }}{{ end }}{{ end -}}
+{{- $sequence := slice -}}
+{{- range seq (sub (len $tones) 1) }}{{ $sequence = $sequence | append (index $tones (mod (add $start .) (len $tones))) }}{{ end -}}
+
+{{- $owner := "My" -}}
+{{- with site.Params.wrappedOwner }}{{ $owner = printf "%s’s" . }}{{ end -}}
+{{- $title := printf "%s %s in books" $owner $s.label -}}
+{{- $lines := slice -}}
+{{- with $s.tags }}{{ $lines = $lines | append (printf "Mostly %s." (index . 0).label) }}{{ end -}}
+{{- if eq (len $s.leaders) 1 }}{{ $lines = $lines | append (printf "Most read: %s." ((index $s.leaders 0).display | truncate 30 "…")) }}{{ end -}}
+{{- $images := partial "wrapped/2026/images.html" (dict
+  "summary" $s
+  "headline" $s.label
+  "tone" $card
+  "tones" $sequence
+  "base" (strings.TrimPrefix site.Home.RelPermalink .RelPermalink)
+  "name" (site.Params.wrappedOwner | default "")
+  "host" (urls.Parse site.BaseURL).Host
+  "url" (.Permalink | replaceRE `^https?://` "" | strings.TrimSuffix "/")
+  "title" $title
+  "lines" ($lines | default (slice "Reading Wrapped"))
+  "stats" (slice
+    (dict "value" (lang.FormatNumber 0 $s.count) "label" "books")
+    (dict "value" (lang.FormatNumber 0 $s.pages) "label" (cond (gt $s.pagesMissing 0) "pages (est.)" "pages"))
+    (dict "value" (lang.FormatNumber 0 $s.authorCount) "label" "authors")
+    (dict "value" (lang.FormatNumber 1 $s.booksEvery | strings.TrimSuffix ".0") "label" "days per book")
+    (dict "value" (lang.FormatNumber 0 $s.countryCount) "label" "countries")
+    (dict "value" (lang.FormatNumber 0 (len $s.tags)) "label" "genres")
+  )
+) -}}
+{{- $numbers := printf "%s books, %s%s pages, %s authors, %d countries" (lang.FormatNumber 0 $s.count) (cond (gt $s.pagesMissing 0) "about " "") (lang.FormatNumber 0 $s.pages) (lang.FormatNumber 0 $s.authorCount) $s.countryCount -}}
+{{- return dict
+  "summary" $s
+  "card" $card
+  "tones" $sequence
+  "images" $images
+  "owner" $owner
+  "title" $title
+  "lead" (printf "%s." $numbers)
+  "description" (printf "%s to %s: %s." $s.from $s.to $numbers)
+  "share" (printf "%s: %s." $title $numbers)
+-}}

@@ -1,0 +1,62 @@
+{{ define "head" -}}
+{{- $years := sort (where .Pages "Params.year" "!=" nil) "Params.year" "desc" -}}
+{{- with index $years 0 -}}
+  {{- $w := partialCached (printf "wrapped/%s/page.html" .Params.version) . .Params.year -}}
+  {{- partial "wrapped/2026/meta.html" (dict "title" (printf "%s years in books" $w.owner) "description" (printf "Reading Wrapped, %s to %s." (index $years (sub (len $years) 1)).Params.year $w.year) "url" $.Permalink "image" $w.images.og "alt" $w.images.alt "color" $w.card.bg) }}
+  {{ partial "wrapped/2026/palette.html" $w.card }}
+{{- end -}}
+{{- end }}
+
+{{ define "main" -}}
+{{- $log := site.Params.logURL | default site.Home.RelPermalink -}}
+{{- $years := sort (where .Pages "Params.year" "!=" nil) "Params.year" "desc" -}}
+{{- $newest := index $years 0 -}}
+{{- $latest := partialCached (printf "wrapped/%s/page.html" $newest.Params.version) $newest $newest.Params.year -}}
+{{- $base := strings.TrimPrefix site.Home.RelPermalink .RelPermalink -}}
+<header class="topbar">
+  <a class="topbar-link" href="{{ $log }}">Reading log</a>
+</header>
+{{- $arts := slice "quill-and-ink" "typewriter" "quill" "wing-chair" "lantern" "spectacles" "writer" "candle" "press" "hourglass" -}}
+<main class="slides">
+  <section class="slide slide-index" style="{{ partial "wrapped/2026/tone.html" $latest.card }}" aria-labelledby="wrapped-index-title">
+    <div class="slide-body">
+      <p class="eyebrow reveal">Reading Wrapped</p>
+      <h1 class="title reveal" id="wrapped-index-title" style="--i: 1"><span class="title-owner">{{ $latest.owner }}</span> <span class="title-tail">years in books</span></h1>
+      {{- range where .Pages "Params.all" true }}
+      {{- $all := partialCached (printf "wrapped/%s/all.html" .Params.version) . "all" }}
+      <a class="poster poster-all reveal" href="{{ .RelPermalink }}" style="{{ partial "wrapped/2026/tone.html" $all.card }}; --i: 2">
+        {{ partial "wrapped/2026/art.html" (dict "name" "writer" "tone" $all.card "base" $base "class" "poster-art") }}
+        <span class="poster-text">
+          <span class="poster-year">{{ $all.summary.label }}</span>
+          <span class="poster-persona">All of it, {{ $all.summary.from }} to {{ $all.summary.to }}</span>
+          <span class="poster-meta">{{ $all.lead }}</span>
+        </span>
+        <span class="poster-fan" aria-hidden="true">
+          {{- range $spot, $book := first 3 $all.summary.highlights }}
+          <span class="poster-cover poster-cover-{{ $spot }}">{{ partial "wrapped/2026/tile.html" (dict "book" $book "base" $base "size" "300x450") }}</span>
+          {{- end }}
+        </span>
+      </a>
+      {{- end }}
+      <ol class="years">
+        {{- range $i, $page := $years }}
+          {{- $w := partialCached (printf "wrapped/%s/page.html" $page.Params.version) $page $page.Params.year }}
+        <li class="reveal" style="--i: {{ add $i 2 }}">
+          <a class="poster" href="{{ $page.RelPermalink }}" style="{{ partial "wrapped/2026/tone.html" $w.card }}">
+            {{ partial "wrapped/2026/art.html" (dict "name" (index $arts (mod $i (len $arts))) "tone" $w.card "base" $base "class" "poster-art") }}
+            <span class="poster-year">{{ $w.year }}</span>
+            <span class="poster-fan" aria-hidden="true">
+              {{- range $spot, $book := first 3 $w.summary.highlights }}
+              <span class="poster-cover poster-cover-{{ $spot }}">{{ partial "wrapped/2026/tile.html" (dict "book" $book "base" $base "size" "300x450") }}</span>
+              {{- end }}
+            </span>
+            <span class="poster-persona">{{ $w.persona.title }}</span>
+            <span class="poster-meta">{{ $w.summary.count }} book{{ if ne $w.summary.count 1 }}s{{ end }}{{ with $w.summary.pages }} · {{ lang.FormatNumber 0 . }} pages{{ end }}{{ if $w.summary.current }}, so far{{ end }}</span>
+          </a>
+        </li>
+        {{- end }}
+      </ol>
+    </div>
+  </section>
+</main>
+{{- end }}

@@ -1,0 +1,13 @@
+{{- $world := index hugo.Data.wrapped "2026" "world_shapes" -}}
+{{- $land := resources.Get "wrapped/2026/world.svg" | resources.Copy (printf "%sv2026/world.svg" .base) -}}
+<div class="map reveal" style="{{ printf "--i: 2; --ratio: %v / %v; --land: url(%s)" $world.width $world.height $land.RelPermalink | safeCSS }}" aria-hidden="true">
+  <div class="map-land"></div>
+  <svg viewBox="0 0 {{ $world.width }} {{ $world.height }}">
+  {{- range $i, $country := sort (sort .countries "name" "asc") "new" "asc" }}
+    {{- with index $world.countries $country.name }}
+    <path class="map-country{{ if $country.new }} is-new{{ end }}"{{ if $.atlas }} data-step="{{ $country.step }}"{{ end }} style="--i: {{ $i }}" d="{{ .d }}"/>
+      {{- if or $country.new (and $.atlas $country.step) }}<circle class="map-ping{{ if not $country.new }} is-off{{ end }}"{{ if $.atlas }} data-step="{{ $country.step }}"{{ end }} style="--i: {{ $i }}" cx="{{ .x }}" cy="{{ .y }}" r="26"/>{{ end }}
+    {{- end }}
+  {{- end }}
+  </svg>
+</div>

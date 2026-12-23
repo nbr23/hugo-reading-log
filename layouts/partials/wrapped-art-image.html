@@ -1,2 +1,0 @@
-{{- $mask := resources.Get (printf "wrapped/art/%s.png" .name) -}}
-{{- return (partial "wrapped-rect.html" (dict "color" .color "w" $mask.Width "h" $mask.Height)).Filter (images.Mask $mask) -}}

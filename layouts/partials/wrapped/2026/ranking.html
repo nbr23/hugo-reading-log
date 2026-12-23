@@ -1,0 +1,12 @@
+{{- $starred := le .leaders 2 -}}
+<ol class="ranking{{ if eq .leaders 2 }} has-tie{{ end }}">
+{{- range $i, $a := .authors }}
+  {{- $star := and $starred (eq $a.rank 1) }}
+  {{- $query := querify "author" $a.name }}
+  {{- with $.year }}{{ $query = querify "year" . "author" $a.name }}{{ end }}
+  <li class="reveal{{ if $star }} is-star{{ end }}" style="--i: {{ add $i 1 }}"><a href="{{ printf "%s#%s" $.log $query }}"><span class="ranking-pos">{{ $a.rank }}</span><span class="ranking-name">{{ $a.display }}</span><span class="ranking-covers" aria-hidden="true">{{ range sort $a.books "order" "desc" }}<span class="ranking-cover">{{ partial "wrapped/2026/tile.html" (dict "book" . "base" $.base "size" (cond $star "300x450" "120x180")) }}</span>{{ end }}</span><span class="ranking-count">{{ $a.count }} book{{ if ne $a.count 1 }}s{{ end }}</span></a></li>
+{{- end }}
+</ol>
+{{- with .cutTie }}
+<p class="note reveal" style="--i: 6">Then {{ .authors }} authors tied at {{ .count }} book{{ if ne .count 1 }}s{{ end }} each.</p>
+{{- end }}

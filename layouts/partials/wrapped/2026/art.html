@@ -1,0 +1,5 @@
+{{- $look := index hugo.Data.wrapped "2026" "art" .name -}}
+{{- $ink := cond (eq (partialCached "wrapped/2026/ink.html" (dict "bg" .tone.fg) .tone.fg) "#000000") "light" "dark" -}}
+{{- $art := partialCached "wrapped/2026/art-image.html" (dict "name" .name "color" (cond (eq $ink "light") "#ffffff" "#000000")) .name $ink -}}
+{{- $art = $art.Process "webp q75" | resources.Copy (printf "%sv2026/art/%s-%s.webp" .base .name $ink) -}}
+<img class="art{{ with .side }} art-{{ . }}{{ end }}{{ with .class }} {{ . }}{{ end }}" style="--tall: {{ $look.height }}%; opacity: {{ $look.opacity }}" src="{{ $art.RelPermalink }}" width="{{ $art.Width }}" height="{{ $art.Height }}" alt="" decoding="async" loading="lazy" />

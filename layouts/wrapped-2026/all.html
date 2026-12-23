@@ -1,0 +1,276 @@
+{{ define "head" -}}
+{{- $w := partialCached "wrapped/2026/all.html" . "all" -}}
+{{- partial "wrapped/2026/meta.html" (dict "title" $w.title "description" $w.description "url" .Permalink "image" $w.images.og "alt" $w.images.alt "color" $w.card.bg) }}
+  {{ partial "wrapped/2026/palette.html" $w.card }}
+{{- end }}
+
+{{ define "main" -}}
+{{- $w := partialCached "wrapped/2026/all.html" . "all" -}}
+{{- $s := $w.summary -}}
+{{- $log := site.Params.logURL | default site.Home.RelPermalink -}}
+{{- $base := strings.TrimPrefix site.Home.RelPermalink .CurrentSection.RelPermalink -}}
+{{- $pages := where .CurrentSection.Pages "Params.year" "!=" nil -}}
+{{- $tones := $w.tones -}}
+{{- $n := 0 -}}
+{{- $yearCount := len $s.years -}}
+{{- $cardKeys := apply $w.images.cards "index" "." "key" -}}
+<div class="progress" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="topbar-link" href="{{ $log }}">Reading log</a>
+  <nav class="topbar-years" aria-label="Other years">
+    <a class="topbar-link" href="{{ .CurrentSection.RelPermalink }}">All years</a>
+  </nav>
+</header>
+<main class="slides">
+  <section class="slide slide-intro" style="{{ partial "wrapped/2026/tone.html" $w.card }}" aria-labelledby="wrapped-title">
+    {{ partial "wrapped/2026/art.html" (dict "name" "writer" "tone" $w.card "base" $base) }}
+    <div class="slide-body">
+      <p class="eyebrow reveal">Reading Wrapped, {{ $s.from }} to {{ $s.to }}</p>
+      <h1 class="title title-all reveal" id="wrapped-title" style="--i: 1"><span class="title-owner">{{ $w.owner }}</span> <span class="title-year">{{ $s.label }}</span> <span class="title-tail">in books</span></h1>
+      <p class="lead reveal" style="--i: 2">{{ $w.lead }}</p>
+      {{- if $s.undated }}
+      <p class="note reveal" style="--i: 3">{{ $s.undated }} of those books {{ if eq $s.undated 1 }}was{{ else }}were{{ end }} read before {{ $s.from }}.</p>
+      {{- end }}
+    </div>
+    {{ partial "wrapped/2026/fan.html" (dict "books" $s.highlights "base" $base) }}
+    <p class="scroll-hint" aria-hidden="true">Scroll</p>
+  </section>
+
+  {{- $columns := slice }}
+  {{- with where $s.books "year" "" }}
+    {{- $columns = $columns | append (dict "label" "Earlier" "name" (printf "Before %s" $s.from) "books" (sort . "order" "asc") "href" $log) }}
+  {{- end }}
+  {{- range $entry := $s.years }}
+    {{- range where $pages "Params.year" .year }}
+      {{- $columns = $columns | append (dict "label" $entry.year "name" $entry.year "books" (sort $entry.books "order" "asc") "href" .RelPermalink) }}
+    {{- end }}
+  {{- end }}
+  <section class="slide slide-wide" style="{{ partial "wrapped/2026/tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Books">
+    {{- $n = add $n 1 }}
+    {{ partial "wrapped/2026/art.html" (dict "name" "desk" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base "side" "left") }}
+    <div class="slide-body split">
+      <div>
+        <p class="eyebrow reveal">Every single one</p>
+        <p class="mega reveal" style="--i: 1"><span data-count="{{ $s.count }}">{{ lang.FormatNumber 0 $s.count }}</span></p>
+        <p class="mega-label reveal" style="--i: 2">books read</p>
+        <p class="fact reveal" style="--i: 3">One every {{ lang.FormatNumber 1 $s.booksEvery | strings.TrimSuffix ".0" }} days since {{ $s.from }}. {{ $s.busiest.year }} was the busiest year, with {{ $s.busiest.count }}.</p>
+      </div>
+      {{ partial "wrapped/2026/columns.html" (dict "columns" $columns "base" $base) }}
+    </div>
+  </section>
+
+  {{- $metres := div (float $s.pages) 20000 }}
+  {{- $bread := partial "wrapped/2026/baguette-count.html" $s.pages }}
+  {{- $items := slice }}
+  {{- range $i, $entry := $s.years }}
+    {{- if .pages }}
+    {{- range where $pages "Params.year" .year }}
+      {{- $tone := (partialCached (printf "wrapped/%s/page.html" .Params.version) . .Params.year).card }}
+      {{- $items = slice (dict "title" (printf "%s: %s pages" $entry.year (lang.FormatNumber 0 $entry.pages)) "pages" $entry.pages "order" (add $i 1) "bg" $tone.bg "ink" (partial "wrapped/2026/ink.html" $tone)) | append $items }}
+    {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- $datedPages := 0 }}
+  {{- range $s.years }}{{ $datedPages = add $datedPages .pages }}{{ end }}
+  {{- with sub $s.pages $datedPages }}
+    {{- $items = $items | append (dict "title" (printf "Before %s: %s pages" $s.from (lang.FormatNumber 0 .)) "pages" . "order" 0 "bg" "#e9dfcc" "ink" "#000000") }}
+  {{- end }}
+  <section class="slide" style="{{ partial "wrapped/2026/tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Pages">
+    {{- $n = add $n 1 }}
+    {{ partial "wrapped/2026/art.html" (dict "name" "press" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base "side" "left") }}
+    <div class="slide-body split">
+      <div>
+        <p class="eyebrow reveal">Page count</p>
+        <p class="mega{{ if ge $s.pages 1000 }} mega-grouped{{ end }} reveal" style="--i: 1"><span data-count="{{ $s.pages }}">{{ lang.FormatNumber 0 $s.pages }}</span></p>
+        <p class="mega-label reveal" style="--i: 2">pages turned</p>
+        <p class="fact reveal" style="--i: 3">About {{ lang.FormatNumber 0 (math.Round $s.pagesPerDay) }} a day since {{ $s.from }}, and {{ lang.FormatNumber 1 $metres }} metres of paper in all, or about {{ $bread.text }}.</p>
+        {{ partial "wrapped/2026/baguettes.html" (dict "count" $bread.count "base" $base) }}
+        {{- with $s.pagesMissing }}
+        <p class="note reveal" style="--i: 4">Includes an estimate for {{ . }} book{{ if ne . 1 }}s{{ end }} without a page count.</p>
+        {{- end }}
+        {{- with $s.longest }}
+        <div class="duo reveal" style="--i: 5">
+          {{- partial "wrapped/2026/book-callout.html" (dict "label" (printf "Longest, in %s" (.year | default (printf "the years before %s" $s.from))) "book" . "detail" (printf "%s pages" (lang.FormatNumber 0 .pages)) "base" $base) }}
+        </div>
+        {{- end }}
+      </div>
+      {{ partial "wrapped/2026/stack.html" (dict "items" $items "pages" $s.pages "height" (printf "%s m" (lang.FormatNumber 1 $metres))) }}
+    </div>
+  </section>
+
+  {{- if gt $s.best 1 }}
+  <section class="slide" style="{{ partial "wrapped/2026/tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Authors">
+    {{- $n = add $n 1 }}
+    {{ partial "wrapped/2026/art.html" (dict "name" "quill-and-ink" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base) }}
+    <div class="slide-body">
+      <p class="eyebrow reveal">Top authors of all time</p>
+      {{ partial "wrapped/2026/ranking.html" (dict "authors" $s.topAuthors "leaders" (len $s.leaders) "cutTie" $s.cutTie "log" $log "base" $base) }}
+      <p class="fact reveal" style="--i: 6">Out of {{ $s.authorCount }} different authors.</p>
+    </div>
+    {{- if in $cardKeys "author" }}
+    <a class="share-jump" href="#share" data-card="author">Share this</a>
+    {{- end }}
+  </section>
+  {{- end }}
+
+  {{- with $s.regulars }}
+  {{- $first := index . 0 }}
+  <section class="slide" style="{{ partial "wrapped/2026/tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Regulars">
+    {{- $n = add $n 1 }}
+    {{ partial "wrapped/2026/art.html" (dict "name" "wing-chair" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base "side" "left") }}
+    <div class="slide-body split">
+      <div>
+        <p class="eyebrow reveal">The regulars</p>
+        {{- if eq $first.yearCount $yearCount }}
+        <p class="big reveal" style="--i: 1">{{ $yearCount }} for {{ $yearCount }}</p>
+        <p class="mega-label reveal" style="--i: 2">{{ $first.display }}, every single year</p>
+        {{- else }}
+        <p class="big reveal" style="--i: 1">{{ $first.yearCount }} years</p>
+        <p class="mega-label reveal" style="--i: 2">with {{ $first.display }}</p>
+        {{- end }}
+        <p class="note reveal" style="--i: 3">Bigger dots mean more books that year.</p>
+      </div>
+      {{ partial "wrapped/2026/regulars.html" (dict "authors" . "years" $s.years "log" $log) }}
+    </div>
+  </section>
+  {{- end }}
+
+  {{- if $s.countries }}
+  {{- $last := index (last 1 $s.steps) 0 }}
+  <section class="slide slide-wide" style="{{ partial "wrapped/2026/tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Countries">
+    {{- $n = add $n 1 }}
+    <div class="slide-body" data-atlas>
+      <div class="split">
+        <div>
+          <p class="eyebrow reveal">Around the world</p>
+          <p class="mega reveal" style="--i: 1" data-atlas-total>{{ $s.countryCount }}</p>
+          <p class="mega-label reveal" style="--i: 2">countries of {{ $s.totalCountries }}</p>
+          <p class="fact atlas-caption reveal" style="--i: 3" data-atlas-caption>{{ partial "wrapped/2026/step.html" $last }}</p>
+        </div>
+        {{ partial "wrapped/2026/map.html" (dict "countries" $s.countries "base" $base "atlas" true) }}
+      </div>
+      <div class="atlas-steps reveal" style="--i: 4" role="group" aria-label="Show the map up to">
+        {{- range $i, $step := $s.steps }}
+        <button type="button" class="chip" data-atlas-step="{{ add $i 1 }}" data-total="{{ .total }}" data-caption="{{ partial "wrapped/2026/step.html" . }}" aria-pressed="{{ if eq .year $last.year }}true{{ else }}false{{ end }}">{{ .year }}</button>
+        {{- end }}
+      </div>
+    </div>
+    {{- if in $cardKeys "map" }}
+    <a class="share-jump" href="#share" data-card="map">Share this</a>
+    {{- end }}
+  </section>
+  {{- end }}
+
+  {{- with $s.tags }}
+  {{- $top := index . 0 }}
+  <section class="slide" style="{{ partial "wrapped/2026/tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Genres">
+    {{- $n = add $n 1 }}
+    {{ partial "wrapped/2026/art.html" (dict "name" "spectacles" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base "side" "left") }}
+    <div class="slide-body split">
+      <div>
+        <p class="eyebrow reveal">By genre</p>
+        <p class="persona reveal" style="--i: 1">{{ strings.FirstUpper $top.label }}</p>
+        <p class="mega-label reveal" style="--i: 2">in {{ $top.count }} of {{ $s.count }} books</p>
+        <div class="duo reveal" style="--i: 3">
+          {{- range slice (index $s.years 0) (index (last 1 $s.years) 0) }}
+          {{- $entry := . }}
+          {{- with .tags }}
+          <div class="callout">
+            <p class="callout-label">Favourite in {{ $entry.year }}</p>
+            <p class="callout-title">{{ strings.FirstUpper (index . 0).label }}</p>
+          </div>
+          {{- end }}
+          {{- end }}
+        </div>
+        <p class="note reveal" style="--i: 4">The stronger the colour, the bigger its share of that year’s books.</p>
+      </div>
+      {{ partial "wrapped/2026/heat.html" (dict "tags" (first 8 .) "log" $log) }}
+    </div>
+  </section>
+  {{- end }}
+
+  {{- $records := slice (dict "label" "Busiest year" "title" $s.busiest.year "meta" (printf "%d books" $s.busiest.count)) }}
+  {{- with $s.oldest }}{{ $records = $records | append (dict "label" "Oldest book" "title" .title "meta" (printf "%s · published in %d" .byline .published) "book" .) }}{{ end }}
+  {{- if ge $s.binge.count 3 }}{{ $records = $records | append (dict "label" "Longest binge" "title" $s.binge.display "meta" (printf "%d books in a row, %s" $s.binge.count $s.binge.year)) }}{{ end }}
+  {{- if $s.comeback.gap }}{{ $records = $records | append (dict "label" "Longest wait" "title" $s.comeback.display "meta" (printf "%d years, until %s" $s.comeback.gap $s.comeback.year) "book" $s.comeback.after) }}{{ end }}
+  {{- with $s.longest }}{{ $records = $records | append (dict "label" "Longest book" "title" .title "meta" (printf "%s · %s pages" .byline (lang.FormatNumber 0 .pages)) "book" .) }}{{ end }}
+  {{- if $s.widest.countryCount }}{{ $records = $records | append (dict "label" "Most countries in a year" "title" $s.widest.year "meta" (printf "%d countries" $s.widest.countryCount)) }}{{ end }}
+  <section class="slide" style="{{ partial "wrapped/2026/tone.html" (index $tones (mod $n (len $tones))) }}" aria-labelledby="wrapped-records-title">
+    {{- $n = add $n 1 }}
+    {{ partial "wrapped/2026/art.html" (dict "name" "typewriter" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base) }}
+    <div class="slide-body">
+      <h2 class="persona reveal" id="wrapped-records-title">For the record</h2>
+      <ul class="records">
+        {{- range $i, $r := $records }}
+        <li class="record reveal" style="--i: {{ add $i 1 }}">
+          {{- with .book }}
+          <span class="record-cover" aria-hidden="true">{{ partial "wrapped/2026/tile.html" (dict "book" . "base" $base "size" "120x180") }}</span>
+          {{- end }}
+          <div>
+            <p class="callout-label">{{ .label }}</p>
+            <p class="record-title">{{ if and .book (eq .book.title .title) }}<a href="{{ .book.url }}">{{ .title }}</a>{{ else }}{{ .title }}{{ end }}</p>
+            <p class="callout-meta">{{ .meta }}</p>
+          </div>
+        </li>
+        {{- end }}
+      </ul>
+    </div>
+  </section>
+
+  {{- $personas := slice }}
+  {{- range sort $pages "Params.year" "asc" }}
+    {{- $y := partialCached (printf "wrapped/%s/page.html" .Params.version) . .Params.year }}
+    {{- $personas = $personas | append (dict "year" .Params.year "href" .RelPermalink "persona" $y.persona "tone" $y.card) }}
+  {{- end }}
+  {{- $kinds := len (uniq (apply (apply $personas "index" "." "persona") "index" "." "title")) }}
+  <section class="slide" style="{{ partial "wrapped/2026/tone.html" (index $tones (mod $n (len $tones))) }}" aria-labelledby="wrapped-personas-title">
+    {{- $n = add $n 1 }}
+    {{ partial "wrapped/2026/art.html" (dict "name" "candle" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base) }}
+    <div class="slide-body">
+      <p class="eyebrow reveal">Reading personas</p>
+      <h2 class="persona reveal" id="wrapped-personas-title" style="--i: 1">{{ $yearCount }} years, {{ $kinds }} persona{{ if ne $kinds 1 }}s{{ end }}</h2>
+      <ol class="personas">
+        {{- range $i, $p := $personas }}
+        <li class="reveal" style="--i: {{ add $i 2 }}">
+          <a href="{{ .href }}">
+            <span class="personas-emblem" style="{{ partial "wrapped/2026/tone.html" .tone }}">{{ partial "wrapped/2026/emblem.html" (dict "key" .persona.key "title" .persona.title "year" .year) }}</span>
+            <span class="personas-year">{{ .year }}</span>
+            <span>{{ .persona.title }}</span>
+          </a>
+        </li>
+        {{- end }}
+      </ol>
+    </div>
+  </section>
+
+  {{- with $s.favourites }}
+  <section class="slide" style="{{ partial "wrapped/2026/tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Favourites">
+    {{- $n = add $n 1 }}
+    {{ partial "wrapped/2026/art.html" (dict "name" "reader" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base "side" "left") }}
+    <div class="slide-body split">
+      <div>
+        <p class="eyebrow reveal">Favourites</p>
+        <p class="persona reveal" style="--i: 1">{{ if eq (len .) 1 }}The one to read{{ else }}The ones to read{{ end }}</p>
+        <p class="fact reveal" style="--i: 2">{{ if eq (len .) 1 }}The only one{{ else }}{{ len . }}{{ end }} of {{ $s.count }} books to get top marks.</p>
+      </div>
+      {{ partial "wrapped/2026/favourites.html" (dict "books" (sort . "order" "asc") "base" $base) }}
+    </div>
+  </section>
+  {{- end }}
+
+  <section class="slide slide-share" id="share" style="{{ partial "wrapped/2026/tone.html" $w.card }}" aria-labelledby="wrapped-share-title">
+    {{ partial "wrapped/2026/art.html" (dict "name" "quill" "tone" $w.card "base" $base) }}
+    <div class="slide-body">
+      <p class="eyebrow reveal">That’s a wrap</p>
+      <h2 class="share-title reveal" id="wrapped-share-title" style="--i: 1">Share all {{ $yearCount }} years</h2>
+      <div class="share-layout" data-cards>
+        {{ partial "wrapped/2026/cards.html" (dict "cards" $w.images.cards "prefix" "reading-wrapped-all") }}
+        <div class="reveal" style="--i: 3">
+          {{- partial "wrapped/2026/share.html" (dict "url" .Permalink "text" $w.share "title" $w.title "image" (index $w.images.cards 0).image "prefix" "reading-wrapped-all") }}
+          <p class="share-more"><a href="{{ $log }}">The whole reading log</a> · <a href="{{ .CurrentSection.RelPermalink }}">Year by year</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{{- end }}

@@ -1,25 +1,41 @@
 {{- if ne .Site.Params.wrappedEnabled false -}}
   {{- $count := 0 -}}
+  {{- $latest := "" -}}
   {{- range $year, $books := hugo.Data.reading_log -}}
     {{- if not (findRE `^\d{4}$` $year) }}{{ continue }}{{ end -}}
     {{- $visible := where $books "hidden" "!=" true -}}
     {{- if $visible -}}
       {{- $count = add $count 1 -}}
+      {{- $latest = $year -}}
+      {{- $version := partial "wrapped/version.html" (dict "layout" "single" "year" $year) -}}
       {{- $.AddPage (dict
         "path" $year
         "kind" "page"
+        "type" (printf "wrapped-%s" $version)
         "title" $year
-        "params" (dict "year" $year)
+        "params" (dict "year" $year "version" $version)
       ) -}}
     {{- end -}}
   {{- end -}}
+  {{- with $latest -}}
+    {{- $version := partial "wrapped/version.html" (dict "layout" "list" "year" .) -}}
+    {{- $.AddPage (dict
+      "path" "."
+      "kind" "section"
+      "type" (printf "wrapped-%s" $version)
+      "title" "Reading Wrapped"
+      "params" (dict "version" $version)
+    ) -}}
+  {{- end -}}
   {{- if gt $count 1 -}}
+    {{- $version := partial "wrapped/version.html" (dict "layout" "all" "year" $latest) -}}
     {{- $.AddPage (dict
       "path" "all"
       "kind" "page"
+      "type" (printf "wrapped-%s" $version)
       "title" "All time"
       "layout" "all"
-      "params" (dict "all" true)
+      "params" (dict "all" true "version" $version)
     ) -}}
   {{- end -}}
 {{- end -}}

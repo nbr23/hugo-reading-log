@@ -6,6 +6,7 @@
 #     "skia-pathops>=0.8",
 # ]
 # ///
+import argparse
 import json
 from math import cos, pi, sin
 from pathlib import Path
@@ -19,8 +20,6 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.svgLib.path import parse_path
 
 ROOT = Path(__file__).resolve().parent.parent
-FONT = ROOT / "assets" / "fonts" / "wrapped-glyphs.ttf"
-CODES = ROOT / "data" / "wrapped_glyphs.json"
 EM = 2000
 EMBLEM_RADIUS = 200
 
@@ -91,9 +90,15 @@ def glyph(path: pathops.Path, scale: float, dx: float, dy: float):
 
 
 def main() -> None:
-    world = json.loads((ROOT / "data" / "world_shapes.json").read_text(encoding="utf-8"))
-    emblems = yaml.safe_load((ROOT / "data" / "wrapped_emblems.yaml").read_text(encoding="utf-8"))
-    land = (ROOT / "assets" / "wrapped" / "world.svg").read_text(encoding="utf-8").split(' d="')[1].split('"')[0]
+    parser = argparse.ArgumentParser()
+    parser.add_argument("version", help="wrapped version to rebuild, e.g. 2026")
+    version = parser.parse_args().version
+    data = ROOT / "data" / "wrapped" / version
+    assets = ROOT / "assets" / "wrapped" / version
+
+    world = json.loads((data / "world_shapes.json").read_text(encoding="utf-8"))
+    emblems = yaml.safe_load((data / "emblems.yaml").read_text(encoding="utf-8"))
+    land = (assets / "world.svg").read_text(encoding="utf-8").split(' d="')[1].split('"')[0]
 
     glyphs = {".notdef": TTGlyphPen(None).glyph()}
     cmap = {}
@@ -126,8 +131,8 @@ def main() -> None:
     font.setupOS2(sTypoAscender=EM, sTypoDescender=0, usWinAscent=EM, usWinDescent=0)
     font.setupPost()
     font.font["head"].created = font.font["head"].modified = 0
-    font.save(FONT)
-    CODES.write_text(json.dumps(codes, indent=1) + "\n", encoding="utf-8")
+    font.save(assets / "glyphs.ttf")
+    (data / "glyphs.json").write_text(json.dumps(codes, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

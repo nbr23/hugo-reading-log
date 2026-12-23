@@ -1,0 +1,6 @@
+<ol class="run" aria-hidden="true" style="--n: {{ len .books }}">
+{{- range $i, $book := sort .books "order" "desc" }}
+  {{- $at := add $i 1 }}
+  <li class="{{ if and (ge $at $.from) (le $at $.to) }}is-run{{ end }}" style="--i: {{ $i }}">{{ partial "wrapped/2026/tile.html" (dict "book" $book "base" $.base "size" "120x180") }}</li>
+{{- end }}
+</ol>
