@@ -124,26 +124,49 @@ button:focus-visible {
     gap: 4rem;
   }
 }
-.contours {
+.art {
   position: absolute;
-  top: 50%;
-  left: 100%;
-  width: max(143vmin, 80vw);
-  aspect-ratio: 1;
-  background: var(--lines) center / contain no-repeat;
-  translate: -59% -50%;
+  right: 3%;
+  bottom: -3%;
+  width: auto;
+  max-width: 60%;
+  height: var(--tall);
+  object-fit: contain;
+  object-position: right bottom;
+  pointer-events: none;
 }
-.slide:nth-of-type(3n + 2) .contours {
-  top: 100%;
-  left: 0;
-  translate: -41% -56%;
-  scale: -1 1;
+.lead,
+.fact,
+.note,
+.callout p,
+.record p,
+.coverage p,
+.bookends-text p,
+.favourites p,
+.deltas,
+.deltas-title,
+.bar-name,
+.bar-count,
+.ranking-count,
+.column-count,
+.column-label,
+.history-label,
+.comeback-gap,
+.personas a,
+.matrix th,
+.share-more {
+  text-shadow: 0 0 0.2em var(--bg), 0 0 0.2em var(--bg), 0 0 0.3em var(--bg);
 }
-.slide:nth-of-type(3n) .contours {
-  top: 0;
-  left: 78%;
-  translate: -50% -44%;
-  scale: 1 -1;
+.art-left {
+  right: auto;
+  left: 2%;
+  object-position: left bottom;
+}
+@media (max-width: 60em) {
+  .slide > .art {
+    max-width: 88%;
+    height: min(var(--tall), 78svh);
+  }
 }
 
 .eyebrow {
@@ -1382,21 +1405,13 @@ html:not(.js) .atlas-steps {
   text-decoration: none;
   box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.25);
 }
-.poster-contours {
-  position: absolute;
-  top: -17%;
-  left: -2%;
-  width: 195%;
-  aspect-ratio: 1;
-  background: var(--lines) center / contain no-repeat;
+.art.poster-art {
+  right: -4%;
+  bottom: -3%;
+  max-width: 100%;
+  height: calc(var(--tall) * 0.9);
 }
-.years li:nth-child(3n + 2) .poster-contours {
-  scale: -1 1;
-}
-.years li:nth-child(3n) .poster-contours {
-  scale: 1 -1;
-}
-.poster > :not(.poster-contours) {
+.poster > :not(.poster-art) {
   position: relative;
 }
 .poster-year {
@@ -1454,10 +1469,9 @@ html:not(.js) .atlas-steps {
   min-height: 17rem;
   margin-top: 2.5rem;
 }
-.poster-all .poster-contours {
-  top: -110%;
-  left: 30%;
-  width: 90%;
+.poster-all .art.poster-art {
+  right: 36%;
+  height: 104%;
 }
 .poster-text {
   display: grid;

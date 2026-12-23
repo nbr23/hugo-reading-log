@@ -1,7 +1,0 @@
-{{- $shapes := hugo.Data.wrapped_glyphs.contours -}}
-{{- $variant := mod .seed (len $shapes) -}}
-{{- $font := resources.Get "fonts/wrapped-glyphs.ttf" -}}
-{{- $blank := partial "wrapped-rect.html" (dict "color" "#00000000" "w" 1600 "h" 1600) -}}
-{{- $light := ($blank.Filter (images.Text (index $shapes $variant) (dict "font" $font "size" 1540 "x" 30 "y" 30 "color" "#ffffff2e"))).Process "webp lossless" | resources.Copy (printf "%scontours-%d-light.webp" .base $variant) -}}
-{{- $dark := ($blank.Filter (images.Text (index $shapes $variant) (dict "font" $font "size" 1540 "x" 30 "y" 30 "color" "#0000002e"))).Process "webp lossless" | resources.Copy (printf "%scontours-%d-dark.webp" .base $variant) -}}
-<style>{{ printf ":root { --lines-light: url(%s); --lines-dark: url(%s); }" $light.RelPermalink $dark.RelPermalink | safeCSS }}</style>

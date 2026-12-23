@@ -85,11 +85,11 @@
 {{- $alt = printf "%s %s" $alt (delimit .lines " ") -}}
 {{- $post = merge $post (dict "alt" $alt) -}}
 
-{{- $frame := dict "name" $name "host" .host "url" .url "seed" .seed "base" .base -}}
+{{- $frame := dict "name" $name "host" .host "url" .url "base" .base -}}
 {{- $newText := "" -}}
 {{- with $s.newCountries }}{{ $newText = printf ", %d of them new" (len .) }}{{ end -}}
 {{- $cards := slice
-  (partial "wrapped-card.html" (merge $frame (dict "key" "story" "label" "Story" "photo" true "tone" $t "alt" $alt "filters" (partial "wrapped-card-story.html" (dict "summary" $s "tone" $t "headline" $headline "stats" $stats "lines" .lines "persona" .persona)))))
+  (partial "wrapped-card.html" (merge $frame (dict "key" "story" "label" "Story" "art" "quill" "photo" true "tone" $t "alt" $alt "filters" (partial "wrapped-card-story.html" (dict "summary" $s "tone" $t "headline" $headline "stats" $stats "lines" .lines "persona" .persona)))))
   $post
 -}}
 {{- $tone := index .tones 0 -}}
@@ -102,6 +102,6 @@
 {{- end -}}
 {{- if and (gt $s.best 1) (le (len $s.leaders) 2) -}}
   {{- $tone = index .tones 4 -}}
-  {{- $cards = $cards | append (partial "wrapped-card.html" (merge $frame (dict "key" "author" "label" "Top author" "photo" true "tone" $tone "alt" (printf "Most read in %s: %s, with %d books%s." $headline (delimit (apply $s.leaders "index" "." "display") " and ") $s.best (cond (gt (len $s.leaders) 1) " each" "")) "filters" (partial "wrapped-card-author.html" (dict "summary" $s "headline" $headline "tone" $tone))))) -}}
+  {{- $cards = $cards | append (partial "wrapped-card.html" (merge $frame (dict "key" "author" "label" "Top author" "art" "quill" "photo" true "tone" $tone "alt" (printf "Most read in %s: %s, with %d books%s." $headline (delimit (apply $s.leaders "index" "." "display") " and ") $s.best (cond (gt (len $s.leaders) 1) " each" "")) "filters" (partial "wrapped-card-author.html" (dict "summary" $s "headline" $headline "tone" $tone))))) -}}
 {{- end -}}
 {{- return dict "og" $og "alt" $alt "cards" $cards -}}

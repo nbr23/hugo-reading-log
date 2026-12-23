@@ -7,7 +7,7 @@
 # ]
 # ///
 import json
-from math import cos, floor, pi, sin
+from math import cos, pi, sin
 from pathlib import Path
 
 import pathops
@@ -23,8 +23,6 @@ FONT = ROOT / "assets" / "fonts" / "wrapped-glyphs.ttf"
 CODES = ROOT / "data" / "wrapped_glyphs.json"
 EM = 2000
 EMBLEM_RADIUS = 200
-CONTOUR_RADIUS = 700
-CONTOUR_VARIANTS = 12
 
 
 def svg_path(d: str) -> pathops.Path:
@@ -86,23 +84,6 @@ def emblem(shapes: list[dict]) -> dict[str, pathops.Path]:
     return layers
 
 
-def contours(seed: int) -> pathops.Path:
-    phases = [2 * pi * (n - floor(n)) for n in (seed * k * 0.618034 for k in range(1, 5))]
-    rings, steps = 13, 150
-    result = pathops.Path()
-    for ring in range(1, rings + 1):
-        drift = 9 * (rings - ring)
-        points = []
-        for i in range(steps):
-            a = 2 * pi * i / steps
-            bend = 1 + 0.17 * sin(2 * a + phases[0] + 0.1 * ring) + 0.1 * sin(3 * a + phases[1] + 0.13 * ring)
-            bend += 0.045 * sin(5 * a + phases[2])
-            radius = 42 * ring * bend
-            points.append((radius * cos(a) + drift * cos(phases[3]), radius * sin(a) + drift * sin(phases[3])))
-        stroked(polygon(points), 3).draw(result.getPen())
-    return result
-
-
 def glyph(path: pathops.Path, scale: float, dx: float, dy: float):
     pen = TTGlyphPen(None)
     path.draw(TransformPen(Cu2QuPen(pen, 1.0), (scale, 0, 0, -scale, dx * scale, EM - dy * scale)))
@@ -126,7 +107,6 @@ def main() -> None:
 
     flat = EM / world["width"]
     badge = EM / (2 * EMBLEM_RADIUS)
-    lines = EM / (2 * CONTOUR_RADIUS)
     codes = {
         "land": add(svg_path(land), flat),
         "countries": {name: add(svg_path(c["d"]), flat) for name, c in world["countries"].items()},
@@ -134,7 +114,6 @@ def main() -> None:
             key: {name: add(path, badge, EMBLEM_RADIUS, EMBLEM_RADIUS) for name, path in emblem(shapes).items()}
             for key, shapes in emblems.items()
         },
-        "contours": [add(contours(seed), lines, CONTOUR_RADIUS, CONTOUR_RADIUS) for seed in range(1, CONTOUR_VARIANTS + 1)],
     }
 
     font = FontBuilder(EM, isTTF=True)

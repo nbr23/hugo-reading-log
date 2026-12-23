@@ -1,0 +1,12 @@
+candle: {height: 84, opacity: 0.13}
+desk: {height: 94, opacity: 0.16}
+hourglass: {height: 72, opacity: 0.12}
+lantern: {height: 96, opacity: 0.17}
+press: {height: 74, opacity: 0.12}
+quill: {height: 92, opacity: 0.18}
+quill-and-ink: {height: 88, opacity: 0.17}
+reader: {height: 74, opacity: 0.18}
+spectacles: {height: 46, opacity: 0.15}
+typewriter: {height: 74, opacity: 0.12}
+wing-chair: {height: 78, opacity: 0.15}
+writer: {height: 84, opacity: 0.2}

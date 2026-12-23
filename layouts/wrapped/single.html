@@ -2,7 +2,6 @@
 {{- $w := partialCached "wrapped-page.html" . .Params.year -}}
 {{- partial "wrapped-meta.html" (dict "title" $w.title "description" $w.description "url" .Permalink "image" $w.images.og "alt" $w.images.alt "color" $w.card.bg) }}
   {{ partial "wrapped-palette.html" $w.card }}
-  {{ partial "wrapped-contours.html" (dict "seed" (int $w.year) "base" (strings.TrimPrefix site.Home.RelPermalink .CurrentSection.RelPermalink)) }}
 {{- end }}
 
 {{ define "main" -}}
@@ -16,7 +15,6 @@
 {{- $newer := where $siblings "Params.year" (string (add (int $year) 1)) -}}
 {{- $tones := $w.tones -}}
 {{- $n := 0 -}}
-{{- $contours := `<div class="contours" aria-hidden="true"></div>` | safeHTML -}}
 {{- $cardKeys := apply $w.images.cards "index" "." "key" -}}
 <div class="progress" aria-hidden="true"></div>
 <header class="topbar">
@@ -29,7 +27,7 @@
 </header>
 <main class="slides">
   <section class="slide slide-intro" style="{{ partial "wrapped-tone.html" $w.card }}" aria-labelledby="wrapped-title">
-    {{ $contours }}
+    {{ partial "wrapped-art.html" (dict "name" "quill-and-ink" "tone" $w.card "base" $base) }}
     <div class="slide-body">
       <p class="eyebrow reveal">Reading Wrapped</p>
       <h1 class="title reveal" id="wrapped-title" style="--i: 1"><span class="title-owner">{{ $w.owner }}</span> <span class="title-year">{{ $year }}</span> <span class="title-tail">in books</span></h1>
@@ -44,7 +42,7 @@
 
   <section class="slide slide-pile" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Books">
     {{- $n = add $n 1 }}
-    {{ $contours }}
+    {{ partial "wrapped-art.html" (dict "name" "lantern" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base "side" "left") }}
     <div class="slide-body split">
       <div>
         <p class="eyebrow reveal">{{ $year }}{{ if $s.current }}, so far{{ end }}</p>
@@ -66,7 +64,7 @@
   {{- $chronological := sort $s.books "order" "desc" }}
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="First and last book">
     {{- $n = add $n 1 }}
-    {{ $contours }}
+    {{ partial "wrapped-art.html" (dict "name" "quill" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base) }}
     <div class="slide-body">
       <p class="eyebrow reveal">From cover to cover</p>
       {{ partial "wrapped-bookends.html" (dict "books" $s.books "base" $base) }}
@@ -87,7 +85,7 @@
   {{- $stackMM := div (float $s.pages) 20 }}
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Pages">
     {{- $n = add $n 1 }}
-    {{ $contours }}
+    {{ partial "wrapped-art.html" (dict "name" "press" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base "side" "left") }}
     <div class="slide-body split">
       <div>
         <p class="eyebrow reveal">Page count</p>
@@ -116,7 +114,7 @@
 
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Authors">
     {{- $n = add $n 1 }}
-    {{ $contours }}
+    {{ partial "wrapped-art.html" (dict "name" "writer" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base) }}
     <div class="slide-body">
     {{- if gt $s.best 1 }}
       {{- $starred := le (len $s.leaders) 2 }}
@@ -144,7 +142,7 @@
   {{- $binge := $s.binge }}
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Longest streak">
     {{- $n = add $n 1 }}
-    {{ $contours }}
+    {{ partial "wrapped-art.html" (dict "name" "candle" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base "side" "left") }}
     <div class="slide-body split">
       <div>
         <p class="eyebrow reveal">The binge</p>
@@ -160,7 +158,7 @@
   {{- with $s.newAuthors }}
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="New authors">
     {{- $n = add $n 1 }}
-    {{ $contours }}
+    {{ partial "wrapped-art.html" (dict "name" "typewriter" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base) }}
     <div class="slide-body split">
       <div>
         <p class="eyebrow reveal">New voices</p>
@@ -183,7 +181,7 @@
   {{- with $s.comebacks }}
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Returning authors">
     {{- $n = add $n 1 }}
-    {{ $contours }}
+    {{ partial "wrapped-art.html" (dict "name" "wing-chair" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base "side" "left") }}
     <div class="slide-body split">
       <div>
         <p class="eyebrow reveal">Welcome back</p>
@@ -245,7 +243,7 @@
   {{- if or $s.types $s.tags }}
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Genres">
     {{- $n = add $n 1 }}
-    {{ $contours }}
+    {{ partial "wrapped-art.html" (dict "name" "spectacles" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base "side" "left") }}
     <div class="slide-body split">
       <div>
         <p class="eyebrow reveal">By genre</p>
@@ -293,7 +291,7 @@
   {{- if and $s.oldest (ne $s.oldest.published $s.newest.published) }}
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Publication years">
     {{- $n = add $n 1 }}
-    {{ $contours }}
+    {{ partial "wrapped-art.html" (dict "name" "hourglass" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base "side" "left") }}
     <div class="slide-body split">
       <div>
         <p class="eyebrow reveal">Time machine</p>
@@ -324,7 +322,7 @@
   {{- range $summaries }}{{ if gt .count $s.count }}{{ $busier = add $busier 1 }}{{ end }}{{ end }}
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-labelledby="wrapped-history-title">
     {{- $n = add $n 1 }}
-    {{ $contours }}
+    {{ partial "wrapped-art.html" (dict "name" "desk" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base "side" "left") }}
     <div class="slide-body split">
       <div>
         <p class="eyebrow reveal" id="wrapped-history-title">Year after year</p>
@@ -358,7 +356,7 @@
   {{- with $s.favourites }}
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Favourites">
     {{- $n = add $n 1 }}
-    {{ $contours }}
+    {{ partial "wrapped-art.html" (dict "name" "reader" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base "side" "left") }}
     <div class="slide-body split">
       <div>
         <p class="eyebrow reveal">Favourites</p>
@@ -372,7 +370,7 @@
 
   <section class="slide slide-persona" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-labelledby="wrapped-persona-title">
     {{- $n = add $n 1 }}
-    {{ $contours }}
+    {{ partial "wrapped-art.html" (dict "name" "quill" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base "side" "left") }}
     <div class="slide-body split">
       <div>
         <p class="eyebrow reveal">Reading persona</p>
@@ -417,7 +415,7 @@
   </section>
 
   <section class="slide slide-share" id="share" style="{{ partial "wrapped-tone.html" $w.card }}" aria-labelledby="wrapped-share-title">
-    {{ $contours }}
+    {{ partial "wrapped-art.html" (dict "name" "quill-and-ink" "tone" $w.card "base" $base) }}
     <div class="slide-body">
       <p class="eyebrow reveal">That’s a wrap</p>
       <h2 class="share-title reveal" id="wrapped-share-title" style="--i: 1">Share {{ if $s.current }}the year so far{{ else }}the year{{ end }}</h2>

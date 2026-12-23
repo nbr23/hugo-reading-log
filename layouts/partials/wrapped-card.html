@@ -1,9 +1,12 @@
 {{- $t := .tone -}}
 {{- $bold := resources.Get "fonts/mona-sans-extrabold.ttf" -}}
 {{- $medium := resources.Get "fonts/mona-sans-medium.ttf" -}}
-{{- $glyphs := resources.Get "fonts/wrapped-glyphs.ttf" -}}
-{{- $contours := hugo.Data.wrapped_glyphs.contours -}}
-{{- $f := slice (images.Text (index $contours (mod .seed (len $contours))) (dict "font" $glyphs "size" 1700 "x" 330 "y" -330 "color" (printf "%s26" $t.fg))) -}}
+{{- $f := slice -}}
+{{- with .art -}}
+  {{- $drawing := partial "wrapped-art-image.html" (dict "name" . "color" (printf "%s2b" $t.fg)) -}}
+  {{- $drawing = $drawing.Resize "x1250 png" -}}
+  {{- $f = $f | append (images.Overlay $drawing (sub 1120 $drawing.Width) 60) -}}
+{{- end -}}
 {{- $textX := 72 -}}
 {{- with .name -}}
   {{- $avatar := (partial "wrapped-rect.html" (dict "color" $t.sub "w" 112 "h" 112)).Filter (images.Mask (resources.Get "wrapped/circle.png")) -}}

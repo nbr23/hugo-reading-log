@@ -15,7 +15,6 @@
 {{- $images := partial "wrapped-images.html" (dict
   "summary" $s
   "headline" $s.label
-  "seed" (len $s.years)
   "tone" $card
   "tones" $sequence
   "base" (strings.TrimPrefix site.Home.RelPermalink .RelPermalink)
