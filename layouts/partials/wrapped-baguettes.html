@@ -1,0 +1,2 @@
+{{- $bread := resources.Get "wrapped/baguette.webp" | resources.Copy (printf "%sbaguette.webp" .base) -}}
+<div class="baguettes-box reveal" style="--i: 4" aria-hidden="true"><div class="baguettes" style="{{ printf "--count: %.2f; --ratio: %d / %d; background-image: url(%s)" .count $bread.Width $bread.Height $bread.RelPermalink | safeCSS }}"></div></div>

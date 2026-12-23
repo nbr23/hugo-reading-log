@@ -98,6 +98,7 @@ Top-level keys are years (or any string like `"Previously..."`). Each year maps 
 | `type` | string[] | no | Any of `fiction`, `non-fiction`, `technical`, `graphic-novel` |
 | `tags` | string[] | no | Lowercase-kebab genre or topic tags, e.g. `sci-fi`, `history` |
 | `pages` | int | no | Page count, an estimate for the original edition; used by the wrapped pages |
+| `url` | string | no | Book link for the wrapped pages. Prefer an Open Library work URL; without one, the link is a DuckDuckGo search for the title and authors |
 | `cover` | string | no | Cover image: an `http(s)` URL, or a path under your site's `assets/`; used by the wrapped pages and, with `coversEnabled`, the list |
 
 Years are sorted descending. A key named `"Previously…"` is always placed last.
@@ -180,8 +181,9 @@ dates, so it doesn't count), and "Favourites" at least one book rated 5.
 Arrow keys, Page Up/Down and Space step between slides, or through a slide taller than the screen,
 and nothing moves for visitors who prefer reduced motion. Stats link back
 into the log with the shareable-link filters above. "New" follows the Stats tab: authors and
-countries from "Previously…" count as already known. When a number is incomplete (the current
-year, books without `pages`, authors without a known country) the page says so.
+countries from "Previously…" count as already known. Books without `pages` are estimated at the
+year's average, or 300 pages when none are recorded. When a number is incomplete or estimated (the
+current year, missing page counts, authors without a known country) the page says so.
 
 With two years or more, `/wrapped/all/` wraps up the whole log: every book in one chart, the pages
 stacked year by year, the all-time top authors, the regulars and the years they came back, a map
@@ -227,6 +229,14 @@ cache persists, for example:
   dir = ":resourceDir/_gen/getresource"
   maxAge = -1
 ```
+
+The intro features up to five distinct covers. Ratings come first, with the most-read
+author and log order breaking ties for the center cover. For the other slots,
+`wrappedCoverDiversity` controls the order of tiebreakers between equally rated books.
+By default it favors an author country, author, or book type that has not yet appeared
+in the lineup, then a book with genre tags that do not overlap with the featured books.
+Reorder or omit criteria to change the priority, or set it to `[]` to use the same
+ranking for every slot as for the center cover.
 
 Colors come from the flat tones in the theme's `data/wrapped_tones.yaml`; copy that file to
 your site's `data/` to override it. Each tone has a background `bg`, a display color `fg` for
@@ -293,6 +303,7 @@ Any self-contained HTML map can be used — set `mapURL` to its path under `stat
   wrappedEnabled = true          # build the yearly /wrapped/ pages (default: true)
   wrappedOwner = "Ada"           # name on the wrapped pages, as "Ada’s 2025 in books" (default: "My")
   wrappedTopAuthors = 5          # most authors listed on the wrapped pages; a tie that won't fit is summed up instead (default: 5)
+  wrappedCoverDiversity = ["country", "author", "type", "genre"] # tiebreakers for the intro covers (default: this order)
   logURL = "/reading_log.html"   # where the log is served, for links back from the wrapped pages (default: site home)
 ```
 

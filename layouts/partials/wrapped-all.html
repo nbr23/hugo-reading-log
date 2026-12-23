@@ -25,14 +25,14 @@
   "lines" ($lines | default (slice "Reading Wrapped"))
   "stats" (slice
     (dict "value" (lang.FormatNumber 0 $s.count) "label" "books")
-    (dict "value" (lang.FormatNumber 0 $s.pages) "label" "pages")
+    (dict "value" (lang.FormatNumber 0 $s.pages) "label" (cond (gt $s.pagesMissing 0) "pages (est.)" "pages"))
     (dict "value" (lang.FormatNumber 0 $s.authorCount) "label" "authors")
     (dict "value" (lang.FormatNumber 1 $s.booksEvery | strings.TrimSuffix ".0") "label" "days per book")
     (dict "value" (lang.FormatNumber 0 $s.countryCount) "label" "countries")
     (dict "value" (lang.FormatNumber 0 (len $s.tags)) "label" "genres")
   )
 ) -}}
-{{- $numbers := printf "%s books, %s pages, %s authors, %d countries" (lang.FormatNumber 0 $s.count) (lang.FormatNumber 0 $s.pages) (lang.FormatNumber 0 $s.authorCount) $s.countryCount -}}
+{{- $numbers := printf "%s books, %s%s pages, %s authors, %d countries" (lang.FormatNumber 0 $s.count) (cond (gt $s.pagesMissing 0) "about " "") (lang.FormatNumber 0 $s.pages) (lang.FormatNumber 0 $s.authorCount) $s.countryCount -}}
 {{- return dict
   "summary" $s
   "card" $card

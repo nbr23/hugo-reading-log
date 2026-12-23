@@ -3,6 +3,7 @@
 /public/
 /resources/_gen/
 /assets/jsconfig.json
+.archive/
 hugo_stats.json
 
 # Executable may be added to repository

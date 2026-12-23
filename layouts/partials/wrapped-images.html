@@ -11,12 +11,8 @@
 {{- $stats := .stats -}}
 {{- if not $stats -}}
 {{- $stats = slice (dict "value" (lang.FormatNumber 0 $s.count) "label" (cond (eq $s.count 1) "book" "books")) -}}
-{{- if $s.pagesKnown -}}
-  {{- $stats = $stats | append (dict "value" (lang.FormatNumber 0 $s.pages) "label" "pages") -}}
-{{- else -}}
-  {{- $stats = $stats | append (dict "value" (lang.FormatNumber 0 (len $s.newCountries)) "label" "new countries") -}}
-{{- end -}}
 {{- $stats = $stats | append
+  (dict "value" (lang.FormatNumber 0 $s.pages) "label" (cond (gt $s.pagesMissing 0) "pages (est.)" "pages"))
   (dict "value" (lang.FormatNumber 0 $s.authorCount) "label" (cond (eq $s.authorCount 1) "author" "authors"))
   (dict "value" (lang.FormatNumber 0 (len $s.newAuthors)) "label" (cond (eq (len $s.newAuthors) 1) "new author" "new authors"))
   (dict "value" (lang.FormatNumber 0 $s.countryCount) "label" (cond (eq $s.countryCount 1) "country" "countries"))
@@ -81,7 +77,7 @@
 {{- $og = $og.Process "jpg q90" | resources.Copy (printf "%sog.jpg" .base) -}}
 
 {{- $alt := printf "%s: %s books, %s authors, %d countries." .title (lang.FormatNumber 0 $s.count) (lang.FormatNumber 0 $s.authorCount) $s.countryCount -}}
-{{- if $s.pagesKnown }}{{ $alt = printf "%s %s pages." $alt (lang.FormatNumber 0 $s.pages) }}{{ end -}}
+{{- $alt = printf "%s %s%s pages." $alt (cond (gt $s.pagesMissing 0) "About " "") (lang.FormatNumber 0 $s.pages) -}}
 {{- $alt = printf "%s %s" $alt (delimit .lines " ") -}}
 {{- $post = merge $post (dict "alt" $alt) -}}
 

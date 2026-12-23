@@ -59,8 +59,8 @@
     </div>
   </section>
 
-  {{- if $s.pagesKnown }}
   {{- $metres := div (float $s.pages) 20000 }}
+  {{- $bread := partial "wrapped-baguette-count.html" $s.pages }}
   {{- $items := slice }}
   {{- range $i, $entry := $s.years }}
     {{- if .pages }}
@@ -83,24 +83,20 @@
         <p class="eyebrow reveal">Page count</p>
         <p class="mega{{ if ge $s.pages 1000 }} mega-grouped{{ end }} reveal" style="--i: 1"><span data-count="{{ $s.pages }}">{{ lang.FormatNumber 0 $s.pages }}</span></p>
         <p class="mega-label reveal" style="--i: 2">pages turned</p>
-        <p class="fact reveal" style="--i: 3">About {{ lang.FormatNumber 0 (math.Round $s.pagesPerDay) }} a day since {{ $s.from }}, and {{ lang.FormatNumber 1 $metres }} metres of paper in all.</p>
-        {{- if lt $s.pagesKnown $s.count }}
-        <p class="note reveal" style="--i: 4">Not counting {{ sub $s.count $s.pagesKnown }} book{{ if ne (sub $s.count $s.pagesKnown) 1 }}s{{ end }} without a page count.</p>
+        <p class="fact reveal" style="--i: 3">About {{ lang.FormatNumber 0 (math.Round $s.pagesPerDay) }} a day since {{ $s.from }}, and {{ lang.FormatNumber 1 $metres }} metres of paper in all, or about {{ $bread.text }}.</p>
+        {{ partial "wrapped-baguettes.html" (dict "count" $bread.count "base" $base) }}
+        {{- with $s.pagesMissing }}
+        <p class="note reveal" style="--i: 4">Includes an estimate for {{ . }} book{{ if ne . 1 }}s{{ end }} without a page count.</p>
         {{- end }}
         {{- with $s.longest }}
         <div class="duo reveal" style="--i: 5">
-          <div class="callout">
-            <p class="callout-label">Longest, in {{ .year | default (printf "the years before %s" $s.from) }}</p>
-            <p class="callout-title">{{ .title }}</p>
-            <p class="callout-meta">{{ .byline }} · {{ lang.FormatNumber 0 .pages }} pages</p>
-          </div>
+          {{- partial "wrapped-book-callout.html" (dict "label" (printf "Longest, in %s" (.year | default (printf "the years before %s" $s.from))) "book" . "detail" (printf "%s pages" (lang.FormatNumber 0 .pages)) "base" $base) }}
         </div>
         {{- end }}
       </div>
       {{ partial "wrapped-stack.html" (dict "items" $items "pages" $s.pages "height" (printf "%s m" (lang.FormatNumber 1 $metres))) }}
     </div>
   </section>
-  {{- end }}
 
   {{- if gt $s.best 1 }}
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Authors">
@@ -212,7 +208,7 @@
           {{- end }}
           <div>
             <p class="callout-label">{{ .label }}</p>
-            <p class="record-title">{{ .title }}</p>
+            <p class="record-title">{{ if and .book (eq .book.title .title) }}<a href="{{ .book.url }}">{{ .title }}</a>{{ else }}{{ .title }}{{ end }}</p>
             <p class="callout-meta">{{ .meta }}</p>
           </div>
         </li>

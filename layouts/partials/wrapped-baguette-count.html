@@ -1,0 +1,5 @@
+{{- $pagesPerCm := 200.0 -}}
+{{- $baguetteCm := 50.0 -}}
+{{- $count := div (float .) (mul $pagesPerCm $baguetteCm) -}}
+{{- $text := lang.FormatNumber (cond (lt $count 0.1) 2 1) $count | strings.TrimSuffix ".0" -}}
+{{- return dict "count" $count "text" (printf "%s baguette%s" $text (cond (eq $text "1") "" "s")) -}}

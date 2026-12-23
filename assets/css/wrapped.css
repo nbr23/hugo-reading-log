@@ -268,8 +268,45 @@ button:focus-visible {
 .callout p {
   margin: 0;
 }
+.book-callout {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.book-callout img {
+  flex: none;
+  width: 3.25rem;
+  height: auto;
+  border-radius: 0.25rem;
+}
 .callout-label {
   font-size: 0.9rem;
+}
+.callout-title a,
+.bookends-title a,
+.record-title a,
+.favourites a {
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.12em;
+}
+.callout-title a:hover,
+.bookends-title a:hover,
+.record-title a:hover,
+.favourites a:hover {
+  text-decoration-color: currentColor;
+}
+
+.baguettes-box {
+  container-type: inline-size;
+  margin-top: 1rem;
+}
+.baguettes {
+  --one: min(13rem, 100cqw / var(--count));
+  width: calc(var(--one) * var(--count));
+  height: calc(var(--one) / (var(--ratio)));
+  background-size: var(--one) 100%;
+  background-repeat: repeat-x;
 }
 .callout .callout-title {
   margin: 0.2rem 0;
@@ -843,7 +880,7 @@ a.chip:hover {
   margin: 0;
 }
 .bookends-text .bookends-title,
-.favourites li > .favourite-title {
+.favourites a > .favourite-title {
   margin: 0.2rem 0;
   font-size: clamp(1.2rem, 3.2vw, 2rem);
   font-weight: 800;
@@ -939,7 +976,7 @@ a.chip:hover {
     grid-template-columns: repeat(min(var(--n), 2), minmax(0, 1fr));
   }
 }
-.favourites li > :first-child {
+.favourites a > :first-child {
   display: block;
   width: 100%;
   height: auto;
@@ -951,7 +988,7 @@ a.chip:hover {
 .favourites p {
   margin: 0;
 }
-.favourites li > .favourite-title {
+.favourites a > .favourite-title {
   font-size: clamp(1.17rem, calc(10cqw / min(var(--n), 3)), 2rem);
   overflow-wrap: anywhere;
 }
@@ -1164,10 +1201,23 @@ html:not(.js) .atlas-steps {
 }
 .fan-item {
   position: relative;
+  z-index: var(--z);
   flex: 0 1 clamp(5rem, 17vw, 12rem);
   margin: 0 -1.6vw;
   rotate: var(--rot, 0deg);
   translate: 0 var(--lift, 0);
+}
+.fan-item:focus-within {
+  z-index: 4;
+}
+.fan-item a,
+.wall-item a {
+  display: block;
+  border-radius: 0.3rem;
+  text-decoration: none;
+}
+.wall-item a:hover .wall-title {
+  text-decoration: underline;
 }
 .fan img {
   display: block;

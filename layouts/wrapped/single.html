@@ -72,7 +72,7 @@
         {{- range slice (dict "label" "It started with" "book" (index $chronological 0)) (dict "label" (cond $s.current "The latest is" "It ended with") "book" (index $chronological (sub $s.count 1))) }}
         <div class="reveal" style="--i: 4">
           <p class="callout-label">{{ .label }}</p>
-          <p class="bookends-title">{{ .book.title }}</p>
+          <p class="bookends-title"><a href="{{ .book.url }}">{{ .book.title }}</a></p>
           <p class="callout-meta">{{ .book.byline }}</p>
         </div>
         {{- end }}
@@ -81,8 +81,8 @@
   </section>
   {{- end }}
 
-  {{- if $s.pagesKnown }}
   {{- $stackMM := div (float $s.pages) 20 }}
+  {{- $bread := partial "wrapped-baguette-count.html" $s.pages }}
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Pages">
     {{- $n = add $n 1 }}
     {{ partial "wrapped-art.html" (dict "name" "press" "tone" (index $tones (mod (sub $n 1) (len $tones))) "base" $base "side" "left") }}
@@ -91,26 +91,22 @@
         <p class="eyebrow reveal">Page count</p>
         <p class="mega{{ if ge $s.pages 1000 }} mega-grouped{{ end }} reveal" style="--i: 1"><span data-count="{{ $s.pages }}">{{ lang.FormatNumber 0 $s.pages }}</span></p>
         <p class="mega-label reveal" style="--i: 2">pages turned</p>
-        <p class="fact reveal" style="--i: 3">About {{ lang.FormatNumber 0 (math.Round $s.pagesPerDay) }} a day. Stacked up, {{ if ge $stackMM 1000.0 }}{{ lang.FormatNumber 2 (div $stackMM 1000) }} metres{{ else }}{{ lang.FormatNumber 0 (div $stackMM 10) }} centimetres{{ end }} of paper.</p>
-        {{- if lt $s.pagesKnown $s.count }}
-        <p class="note reveal" style="--i: 4">Not counting {{ sub $s.count $s.pagesKnown }} book{{ if ne (sub $s.count $s.pagesKnown) 1 }}s{{ end }} without a page count.</p>
+        <p class="fact reveal" style="--i: 3">About {{ lang.FormatNumber 0 (math.Round $s.pagesPerDay) }} a day. Stacked up, {{ if ge $stackMM 1000.0 }}{{ lang.FormatNumber 2 (div $stackMM 1000) }} metres{{ else }}{{ lang.FormatNumber 0 (div $stackMM 10) }} centimetres{{ end }} of paper, or about {{ $bread.text }}.</p>
+        {{ partial "wrapped-baguettes.html" (dict "count" $bread.count "base" $base) }}
+        {{- with $s.pagesMissing }}
+        <p class="note reveal" style="--i: 4">Includes an estimate for {{ . }} book{{ if ne . 1 }}s{{ end }} without a page count.</p>
         {{- end }}
         <div class="duo reveal" style="--i: 5">
           {{- range slice (dict "label" "Longest" "book" $s.longest) (dict "label" "Shortest" "book" $s.shortest) }}
           {{- if .book }}
-          <div class="callout">
-            <p class="callout-label">{{ .label }}</p>
-            <p class="callout-title">{{ .book.title }}</p>
-            <p class="callout-meta">{{ .book.byline }} · {{ lang.FormatNumber 0 .book.pages }} pages</p>
-          </div>
+          {{- partial "wrapped-book-callout.html" (dict "label" .label "book" .book "detail" (printf "%s pages" (lang.FormatNumber 0 .book.pages)) "base" $base) }}
           {{- end }}
           {{- end }}
         </div>
       </div>
-      {{ partial "wrapped-stack.html" (dict "books" $s.books "pages" $s.pages "height" (cond (ge $stackMM 1000.0) (printf "%s m" (lang.FormatNumber 2 (div $stackMM 1000))) (printf "%s cm" (lang.FormatNumber 0 (div $stackMM 10))))) }}
+      {{ partial "wrapped-stack.html" (dict "books" $s.books "pages" $s.pages "average" $s.averagePages "height" (cond (ge $stackMM 1000.0) (printf "%s m" (lang.FormatNumber 2 (div $stackMM 1000))) (printf "%s cm" (lang.FormatNumber 0 (div $stackMM 10))))) }}
     </div>
   </section>
-  {{- end }}
 
   <section class="slide" style="{{ partial "wrapped-tone.html" (index $tones (mod $n (len $tones))) }}" aria-label="Authors">
     {{- $n = add $n 1 }}
@@ -299,11 +295,7 @@
         <p class="mega-label reveal" style="--i: 2">between the oldest and newest book</p>
         <div class="duo reveal" style="--i: 3">
           {{- range slice (dict "label" "Oldest" "book" $s.oldest) (dict "label" "Newest" "book" $s.newest) }}
-          <div class="callout">
-            <p class="callout-label">{{ .label }} · {{ .book.published }}</p>
-            <p class="callout-title">{{ .book.title }}</p>
-            <p class="callout-meta">{{ .book.byline }}</p>
-          </div>
+          {{- partial "wrapped-book-callout.html" (dict "label" (printf "%s · %d" .label .book.published) "book" .book "base" $base) }}
           {{- end }}
         </div>
         <p class="fact reveal" style="--i: 4">
@@ -329,18 +321,13 @@
         <p class="big reveal" style="--i: 1">{{ humanize (add $busier 1) }}</p>
         <p class="mega-label reveal" style="--i: 2">busiest of {{ len $summaries }} years{{ if $s.current }}, so far{{ end }}</p>
         {{- with $s.previous }}
-        {{- $deltas := slice }}
-        {{- if and .pagesKnown $s.pagesKnown }}{{ $deltas = $deltas | append (dict "label" "pages" "value" (sub $s.pages .pages)) }}{{ end }}
-        {{- $deltas = $deltas | append (dict "label" "authors" "value" (sub $s.authorCount .authorCount)) (dict "label" "countries" "value" (sub $s.countryCount .countryCount)) }}
+        {{- $deltas := slice (dict "label" (cond (or (gt .pagesMissing 0) (gt $s.pagesMissing 0)) "pages (est.)" "pages") "value" (sub $s.pages .pages)) (dict "label" "authors" "value" (sub $s.authorCount .authorCount)) (dict "label" "countries" "value" (sub $s.countryCount .countryCount)) }}
         <p class="deltas-title reveal" style="--i: 3">Next to {{ .year }}</p>
         <dl class="deltas reveal" style="--i: 3">
           {{- range $deltas }}
           <div><dt>{{ .label }}</dt><dd>{{ if gt .value 0 }}+{{ lang.FormatNumber 0 .value }}{{ else if lt .value 0 }}−{{ lang.FormatNumber 0 (sub 0 .value) }}{{ else }}={{ end }}</dd></div>
           {{- end }}
         </dl>
-        {{- if and .pagesKnown $s.pagesKnown (or (lt .pagesKnown .count) (lt $s.pagesKnown $s.count)) }}
-        <p class="note reveal" style="--i: 4">Page totals leave out books without a page count.</p>
-        {{- end }}
         {{- end }}
       </div>
       <div>
@@ -403,11 +390,13 @@
         <li class="wall-item reveal" style="--i: {{ math.Min $i 12 }}">
           {{- $img := "" }}
           {{- with $book.cover }}{{ $img = partial "wrapped-web-cover.html" (dict "url" . "base" $base "size" "300x450") }}{{ end }}
+          <a href="{{ $book.url }}">
           {{- with $img }}
-          <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $book.title }} by {{ $book.byline }}" decoding="async" loading="lazy" />
+            <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $book.title }}{{ with $book.byline }} by {{ . }}{{ end }}" decoding="async" loading="lazy" />
           {{- else }}
-          <div class="wall-tile"><span class="wall-title">{{ $book.title }}</span><span class="wall-by">{{ $book.byline }}</span></div>
+            <div class="wall-tile"><span class="wall-title">{{ $book.title }}</span><span class="wall-by">{{ $book.byline }}</span></div>
           {{- end }}
+          </a>
         </li>
         {{- end }}
       </ol>

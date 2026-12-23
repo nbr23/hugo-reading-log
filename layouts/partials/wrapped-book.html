@@ -10,11 +10,19 @@
   {{- $authors = $authors | append $name -}}
   {{- range index $authorData.countries $name }}{{ $countries = merge $countries (dict . true) }}{{ end -}}
 {{- end -}}
+{{- $countryList := slice -}}
+{{- range $country, $_ := $countries }}{{ $countryList = $countryList | append $country }}{{ end -}}
+{{- $url := $book.url -}}
+{{- if not $url -}}
+  {{- $url = printf "https://duckduckgo.com/?%s" (querify "q" (strings.TrimSpace (printf "%s %s" $book.title (delimit $authors " ")))) -}}
+{{- end -}}
 {{- return dict
   "title" ($book.title | replaceRE "'" "’")
+  "url" $url
   "authors" $authors
   "byline" (delimit $authors ", " | replaceRE "'" "’")
   "countries" $countries
+  "countryList" $countryList
   "published" (int ($book.published | default 0))
   "pages" (int ($book.pages | default 0))
   "cover" ($book.cover | default "")

@@ -1,8 +1,8 @@
 {{- $items := .items -}}
 {{- if not $items -}}
   {{- $items = slice -}}
-  {{- range sort (where .books "pages" ">" 0) "order" "asc" -}}
-    {{- $items = $items | append (merge (partialCached "wrapped-spine.html" .cover .cover) (dict "title" .title "pages" .pages "order" .order)) -}}
+  {{- range sort .books "order" "asc" -}}
+    {{- $items = $items | append (merge (partialCached "wrapped-spine.html" .cover .cover) (dict "title" .title "pages" (cond (gt .pages 0) .pages $.average) "order" .order)) -}}
   {{- end -}}
 {{- end -}}
 {{- $n := len $items -}}

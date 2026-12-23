@@ -21,14 +21,18 @@
 {{- $count := len $chronological -}}
 
 {{- $books := slice -}}
-{{- $pages := 0 -}}
+{{- $undatedPages := 0 -}}
+{{- $undatedMissing := 0 -}}
 {{- $authors := dict -}}
 {{- $countries := dict -}}
 {{- $tagCounts := dict -}}
 {{- range $i, $entry := $chronological -}}
   {{- $book := merge $entry (dict "order" (sub $count $i)) -}}
   {{- $books = $books | append $book -}}
-  {{- $pages = add $pages $book.pages -}}
+  {{- if not $book.year -}}
+    {{- $undatedPages = add $undatedPages $book.pages -}}
+    {{- if not $book.pages }}{{ $undatedMissing = add $undatedMissing 1 }}{{ end -}}
+  {{- end -}}
   {{- range $name := $book.authors -}}
     {{- $key := lower $name -}}
     {{- $author := index $authors $key | default (dict "count" 0 "perYear" dict) -}}
@@ -90,7 +94,16 @@
 {{- end -}}
 {{- $dated := sub $count $undated -}}
 {{- $datedPages := 0 -}}
-{{- range $years }}{{ $datedPages = add $datedPages .pages }}{{ end -}}
+{{- $pagesMissing := $undatedMissing -}}
+{{- range $years -}}
+  {{- $datedPages = add $datedPages .pages -}}
+  {{- $pagesMissing = add $pagesMissing .pagesMissing -}}
+{{- end -}}
+{{- with $undatedMissing -}}
+  {{- $average := 300 -}}
+  {{- with sub $undated . }}{{ $average = int (math.Round (div (float $undatedPages) .)) }}{{ end -}}
+  {{- $undatedPages = add $undatedPages (mul . $average) -}}
+{{- end -}}
 
 {{- $favourites := where $books "rating" "ge" 5 -}}
 {{- $highlights := where $favourites "cover" "!=" "" -}}
@@ -112,8 +125,8 @@
   "books" $books
   "count" $count
   "undated" $undated
-  "pages" $pages
-  "pagesKnown" (len $paged)
+  "pages" (add $datedPages $undatedPages)
+  "pagesMissing" $pagesMissing
   "pagesPerDay" (div (float $datedPages) $days)
   "booksEvery" (div (float $days) $dated)
   "authorCount" (len $authorList)
