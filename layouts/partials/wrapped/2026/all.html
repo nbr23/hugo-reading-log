@@ -6,6 +6,7 @@
 {{- $sequence := slice -}}
 {{- range seq (sub (len $tones) 1) }}{{ $sequence = $sequence | append (index $tones (mod (add $start .) (len $tones))) }}{{ end -}}
 
+{{- $links := site.Params.wrappedImageLinks | default false -}}
 {{- $owner := "My" -}}
 {{- with site.Params.wrappedOwner }}{{ $owner = printf "%s’s" . }}{{ end -}}
 {{- $title := printf "%s %s in books" $owner $s.label -}}
@@ -18,9 +19,9 @@
   "tone" $card
   "tones" $sequence
   "base" (strings.TrimPrefix site.Home.RelPermalink .RelPermalink)
-  "name" (site.Params.wrappedOwner | default "")
-  "host" (urls.Parse site.BaseURL).Host
-  "url" (.Permalink | replaceRE `^https?://` "" | strings.TrimSuffix "/")
+  "name" (site.Params.wrappedImageName | default "")
+  "host" (cond $links (urls.Parse site.BaseURL).Host "")
+  "url" (cond $links (.Permalink | replaceRE `^https?://` "" | strings.TrimSuffix "/") "")
   "title" $title
   "lines" ($lines | default (slice "Reading Wrapped"))
   "stats" (slice

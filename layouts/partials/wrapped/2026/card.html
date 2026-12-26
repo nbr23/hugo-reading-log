@@ -16,12 +16,17 @@
   -}}
   {{- $textX = 212 -}}
 {{- end -}}
+{{- $nameAt := dict "font" $bold "size" 56 "x" $textX "y" 178 "color" $t.sub -}}
+{{- with .host -}}
+  {{- $f = $f | append (images.Text . (dict "font" $medium "size" 36 "x" $textX "y" 248 "color" $t.sub)) -}}
+{{- else -}}
+  {{- $nameAt = merge $nameAt (dict "y" 226 "aligny" "center") -}}
+{{- end -}}
 {{- $f = $f | append
-  (images.Text (.name | default "Reading Wrapped") (dict "font" $bold "size" 56 "x" $textX "y" 178 "color" $t.sub))
-  (images.Text .host (dict "font" $medium "size" 36 "x" $textX "y" 248 "color" $t.sub))
+  (images.Text (.name | default "Reading Wrapped") $nameAt)
   (images.Text "Reading Wrapped" (dict "font" $bold "size" 34 "x" 72 "y" 1740 "aligny" "center" "color" $t.sub))
-  (images.Text .url (dict "font" $medium "size" 28 "x" 1008 "y" 1740 "alignx" "right" "aligny" "center" "color" $t.sub))
 -}}
+{{- with .url }}{{ $f = $f | append (images.Text . (dict "font" $medium "size" 28 "x" 1008 "y" 1740 "alignx" "right" "aligny" "center" "color" $t.sub)) }}{{ end -}}
 {{- $card := (partial "wrapped/2026/rect.html" (dict "color" $t.bg "w" 1080 "h" 1920)).Filter ($f | append .filters) -}}
 {{- $ext := "png" -}}
 {{- if .photo }}{{ $ext = "jpg" }}{{ $card = $card.Process "jpg q92" }}{{ end -}}

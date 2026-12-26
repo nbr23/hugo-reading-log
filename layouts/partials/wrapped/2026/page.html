@@ -20,6 +20,7 @@
   {{- $lines = $lines | append (printf "New on the shelf: %s." ((index $summary.newCountries 0).name | truncate 24 "…")) -}}
 {{- end -}}
 
+{{- $links := site.Params.wrappedImageLinks | default false -}}
 {{- $owner := "My" -}}
 {{- with site.Params.wrappedOwner }}{{ $owner = printf "%s’s" . }}{{ end -}}
 {{- $title := printf "%s %s in books" $owner $year -}}
@@ -31,9 +32,9 @@
   "tones" $sequence
   "persona" $persona
   "base" $base
-  "name" (site.Params.wrappedOwner | default "")
-  "host" (urls.Parse site.BaseURL).Host
-  "url" $display
+  "name" (site.Params.wrappedImageName | default "")
+  "host" (cond $links (urls.Parse site.BaseURL).Host "")
+  "url" (cond $links $display "")
   "title" $title
   "lines" $lines
 ) -}}

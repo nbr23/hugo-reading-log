@@ -333,6 +333,8 @@ Any self-contained HTML map can be used — set `mapURL` to its path under `stat
   coversEnabled = false          # show a book's cover when its title is clicked (default: false)
   wrappedEnabled = true          # build the yearly /wrapped/ pages (default: true)
   wrappedOwner = "Ada"           # name on the wrapped pages, as "Ada’s 2025 in books" (default: "My")
+  wrappedImageName = "ada"       # name at the top of the share images (default: none, "Reading Wrapped")
+  wrappedImageLinks = false      # print the site host and page link on the share images (default: false)
   wrappedTopAuthors = 5          # most authors listed on the wrapped pages; a tie that won't fit is summed up instead (default: 5)
   wrappedCoverDiversity = ["country", "author", "type", "genre"] # tiebreakers for the intro covers (default: this order)
   logURL = "/reading_log.html"   # where the log is served, for links back from the wrapped pages (default: site home)

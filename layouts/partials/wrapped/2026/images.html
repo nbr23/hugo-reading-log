@@ -31,8 +31,13 @@
   {{- $f = $f | append (images.Text (upper (substr . 0 1)) (dict "font" $bold "size" 60 "x" 128 "y" 118 "alignx" "center" "aligny" "center" "color" $t.bg)) -}}
   {{- $textX = 212 -}}
 {{- end -}}
-{{- $f = $f | append (images.Text ($name | default "Reading Wrapped") (dict "font" $bold "size" 56 "x" $textX "y" 70 "color" $t.sub)) -}}
-{{- $f = $f | append (images.Text .host (dict "font" $medium "size" 36 "x" $textX "y" 140 "color" $t.sub)) -}}
+{{- $nameAt := dict "font" $bold "size" 56 "x" $textX "y" 70 "color" $t.sub -}}
+{{- with .host -}}
+  {{- $f = $f | append (images.Text . (dict "font" $medium "size" 36 "x" $textX "y" 140 "color" $t.sub)) -}}
+{{- else -}}
+  {{- $nameAt = merge $nameAt (dict "y" 118 "aligny" "center") -}}
+{{- end -}}
+{{- $f = $f | append (images.Text ($name | default "Reading Wrapped") $nameAt) -}}
 {{- $f = $f | append (partial "wrapped/2026/headline.html" (dict "lines" (slice $headline) "size" 316 "x" 69 "y" 226 "color" $t.fg)).filters -}}
 {{- range $i, $stat := $stats -}}
   {{- $x := cond (eq (mod $i 2) 0) 72 568 -}}
@@ -43,7 +48,7 @@
 {{- $f = $f | append (images.Text (delimit .lines "\n") (dict "font" $condensed "size" 52 "x" 72 "y" 954 "color" $t.sub "linespacing" 4)) -}}
 {{- $f = $f | append (partial "wrapped/2026/mosaic.html" (dict "books" $tiles "x" 72 "y" 1112 "w" 936 "h" 140 "empty" (printf "%s26" $t.sub))) -}}
 {{- $f = $f | append (images.Text "Reading Wrapped" (dict "font" $bold "size" 34 "x" 72 "y" 1290 "aligny" "center" "color" $t.sub)) -}}
-{{- $f = $f | append (images.Text .url (dict "font" $medium "size" 28 "x" 1008 "y" 1290 "alignx" "right" "aligny" "center" "color" $t.sub)) -}}
+{{- with .url }}{{ $f = $f | append (images.Text . (dict "font" $medium "size" 28 "x" 1008 "y" 1290 "alignx" "right" "aligny" "center" "color" $t.sub)) }}{{ end -}}
 {{- $card := (partial "wrapped/2026/rect.html" (dict "color" $t.bg "w" $w "h" $h)).Filter $f -}}
 {{- $post := dict
   "key" "post"
@@ -62,8 +67,13 @@
   {{- $f = $f | append (images.Text (upper (substr . 0 1)) (dict "font" $bold "size" 38 "x" 92 "y" 78 "alignx" "center" "aligny" "center" "color" $t.bg)) -}}
   {{- $textX = 146 -}}
 {{- end -}}
-{{- $f = $f | append (images.Text ($name | default "Reading Wrapped") (dict "font" $bold "size" 36 "x" $textX "y" 46 "color" $t.sub)) -}}
-{{- $f = $f | append (images.Text .host (dict "font" $medium "size" 24 "x" $textX "y" 92 "color" $t.sub)) -}}
+{{- $nameAt := dict "font" $bold "size" 36 "x" $textX "y" 46 "color" $t.sub -}}
+{{- with .host -}}
+  {{- $f = $f | append (images.Text . (dict "font" $medium "size" 24 "x" $textX "y" 92 "color" $t.sub)) -}}
+{{- else -}}
+  {{- $nameAt = merge $nameAt (dict "y" 78 "aligny" "center") -}}
+{{- end -}}
+{{- $f = $f | append (images.Text ($name | default "Reading Wrapped") $nameAt) -}}
 {{- $f = $f | append (partial "wrapped/2026/headline.html" (dict "lines" (slice $headline) "size" 190 "x" 54 "y" 158 "w" 570 "color" $t.fg)).filters -}}
 {{- $f = $f | append (images.Text (index .lines 0) (dict "font" $condensed "size" 36 "x" 58 "y" 340 "color" $t.sub)) -}}
 {{- range $i, $stat := slice (index $stats 0) (index $stats 1) (index $stats 2) (index $stats 4) -}}
